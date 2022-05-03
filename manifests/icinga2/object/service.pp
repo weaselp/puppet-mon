@@ -1,10 +1,12 @@
 # Export a service definition to the icinga system
+# @param local         Run the service check locally on the host
 # @param worker        Endpoint to run this service's check from, if not from the host itself
 # @param check_command Icinga check command for this service
 # @param host_name     Icinga host that this service belongs to
 define mon::icinga2::object::service (
   String       $check_command = $title,
-  Stdlib::Host $worker        = $trusted['certname'],
+  Boolean      $local         = true,
+  Optional[Stdlib::Host] $worker = if $local { $trusted['certname'] } else { undef },
   Stdlib::Host $host_name     = $trusted['certname'],
 ) {
   @@icinga2::object::service { "${host_name}::${title}":
