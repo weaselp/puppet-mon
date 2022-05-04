@@ -5,11 +5,11 @@
 # @param host_name     Icinga host that this service belongs to
 # @param vars          Variables (and their values) to set for this object
 define mon::icinga2::object::service (
-  String       $check_command = $title,
-  Boolean      $local         = true,
-  Optional[Stdlib::Host] $worker = if $local { $trusted['certname'] } else { undef },
-  Stdlib::Host $host_name     = $trusted['certname'],
-  Optional[Icinga2::CustomAttributes] $vars = undef,
+  String                              $check_command = $title,
+  Boolean                             $local         = true,
+  Optional[Stdlib::Host]              $worker        = if $local { $trusted['certname'] } else { undef },
+  Stdlib::Host                        $host_name     = $trusted['certname'],
+  Optional[Icinga2::CustomAttributes] $vars          = undef,
 ) {
   @@icinga2::object::service { "${host_name}::${title}":
     service_name     => $title,
