@@ -67,6 +67,6 @@ define mon::check::procs (
       user           => $user,
       vsz            => $vsz,
       warning        => $warning,
-    },
+    }.delete_undef_values(),
   }
 }

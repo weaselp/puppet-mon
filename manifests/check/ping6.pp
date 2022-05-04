@@ -36,6 +36,6 @@ define mon::check::ping6 (
       timeout => $timeout,
       wpl     => $wpl,
       wrta    => $wrta,
-    },
+    }.delete_undef_values(),
   }
 }

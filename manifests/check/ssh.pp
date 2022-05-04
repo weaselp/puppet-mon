@@ -27,6 +27,6 @@ define mon::check::ssh (
       ipv6    => $ipv6,
       port    => $port,
       timeout => $timeout,
-    },
+    }.delete_undef_values(),
   }
 }
