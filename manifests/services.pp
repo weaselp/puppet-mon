@@ -11,7 +11,7 @@ class mon::services (
 
   #mon::icinga2::object::service { 'ping4': }
 
-  mon::check::procs { $trusted['certname']: }
-  mon::check::ssh { $trusted['certname']: }
-  mon::check::ping6 { $trusted['certname']: }
+  include mon::service::procs
+  include mon::service::ssh
+  include mon::service::ping6
 }
