@@ -3,15 +3,15 @@ class mon::services (
 ) {
   mon::icinga2::object::host { $trusted['certname']: }
 
-  mon::icinga2::object::service { 'disk': }
   mon::icinga2::object::service { 'icinga': }
-  mon::icinga2::object::service { 'load': }
-  mon::icinga2::object::service { 'swap': }
-  mon::icinga2::object::service { 'users': }
 
   #mon::icinga2::object::service { 'ping4': }
 
+  include mon::service::disk
+  include mon::service::load
+  include mon::service::ping6
   include mon::service::procs
   include mon::service::ssh
-  include mon::service::ping6
+  include mon::service::swap
+  include mon::service::users
 }
