@@ -18,3 +18,23 @@ procs:
     warning: null
   class: true
   remote: false
+ping6:
+  args:
+    address: Optional[Stdlib::IP::Address::V6::Nosubnet]
+    cpl: null
+    crta: null
+    packets: Optional[Integer]
+    timeout: null
+    wpl: null
+    wrta: null
+  class: true
+  remote: true
+ssh:
+  args:
+    address: Stdlib::Host
+    ipv4: Optional[Boolean]
+    ipv6: Optional[Boolean]
+    port: Optional[Stdlib::Port]
+    timeout: Optional[Integer]
+  class: true
+  remote: true

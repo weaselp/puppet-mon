@@ -21,15 +21,15 @@
 # @param wrta
 #   warning threshold pair
 class mon::service::ping6 (
-  String $service_name           = 'ping6',
-  Optional[String] $display_name = undef,
-  $address                       = undef,
-  $cpl                           = undef,
-  $crta                          = undef,
-  $packets                       = undef,
-  $timeout                       = undef,
-  $wpl                           = undef,
-  $wrta                          = undef,
+  String $service_name                                 = 'ping6',
+  Optional[String] $display_name                       = undef,
+  Optional[Stdlib::IP::Address::V6::Nosubnet] $address = undef,
+  $cpl                                                 = undef,
+  $crta                                                = undef,
+  Optional[Integer] $packets                           = undef,
+  $timeout                                             = undef,
+  $wpl                                                 = undef,
+  $wrta                                                = undef,
 ) {
   mon::check::ping6 { 'ping6' :
     service_name => $service_name,

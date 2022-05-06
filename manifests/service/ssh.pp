@@ -18,11 +18,11 @@
 class mon::service::ssh (
   String $service_name           = 'ssh',
   Optional[String] $display_name = undef,
-  $address                       = undef,
+  Stdlib::Host $address          = undef,
   Optional[Boolean] $ipv4        = undef,
   Optional[Boolean] $ipv6        = undef,
-  $port                          = undef,
-  $timeout                       = undef,
+  Optional[Stdlib::Port] $port   = undef,
+  Optional[Integer] $timeout     = undef,
 ) {
   mon::check::ssh { 'ssh' :
     service_name => $service_name,

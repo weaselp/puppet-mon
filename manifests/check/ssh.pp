@@ -18,11 +18,11 @@
 define mon::check::ssh (
   String $service_name           = $title,
   Optional[String] $display_name = undef,
-  $address                       = undef,
+  Stdlib::Host $address          = undef,
   Optional[Boolean] $ipv4        = undef,
   Optional[Boolean] $ipv6        = undef,
-  $port                          = undef,
-  $timeout                       = undef,
+  Optional[Stdlib::Port] $port   = undef,
+  Optional[Integer] $timeout     = undef,
 ) {
   mon::icinga2::object::service { "ssh::${title}" :
     check_command => 'ssh',
