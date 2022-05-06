@@ -1,0 +1,20 @@
+--- 
+procs:
+  args:
+    argument: Optional[String]
+    argument_regex: Optional[String]
+    command: Optional[String]
+    critical: null
+    metric: null
+    nokthreads: Optional[Boolean]
+    pcpu: null
+    ppid: Optional[Integer]
+    rss: null
+    state: null
+    timeout: null
+    traditional: Optional[Boolean]
+    user: null
+    vsz: null
+    warning: null
+  class: true
+  remote: false
