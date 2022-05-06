@@ -38,3 +38,60 @@ ssh:
     timeout: Optional[Integer]
   class: true
   remote: true
+disk:
+  args:
+    all: Optional[Boolean]
+    cfree: 'Optional[Variant[Integer,Pattern[/\A[0-9]+%\z/]]]'
+    clear: Optional[Boolean]
+    ereg_path: Optional[Variant[String,Array[String]]]
+    eregi_path: Optional[Variant[String,Array[String]]]
+    errors_only: Optional[Boolean]
+    exact_match: Optional[Boolean]
+    exclude_type: Optional[Variant[String,Array[String]]]
+    group: null
+    ignore_ereg_path: Optional[Variant[String,Array[String]]]
+    ignore_eregi_path: Optional[Variant[String,Array[String]]]
+    ignore_reserved: Optional[Boolean]
+    include_type: Optional[Variant[String,Array[String]]]
+    inode_cfree: Optional[Integer[0,100]]
+    inode_wfree: Optional[Integer[0,100]]
+    kilobytes: Optional[Boolean]
+    local: Optional[Boolean]
+    megabytes: Optional[Boolean]
+    mountpoint: Optional[Boolean]
+    partition: Undef
+    partition_excluded: Undef
+    partitions: Optional[Variant[Stdlib::Absolutepath,Array[Stdlib::Absolutepath]]]
+    partitions_excluded: Optional[Variant[Stdlib::Absolutepath,Array[Stdlib::Absolutepath]]]
+    stat_remote_fs: Optional[Boolean]
+    timeout: null
+    units: "Optional[Enum['bytes', 'kB', 'MB', 'GB', 'TB']]"
+    wfree: 'Optional[Variant[Integer,Pattern[/\A[0-9]+%\z/]]]'
+  class: true
+  remote: false
+load:
+  args:
+    cload1: Optional[Integer]
+    cload15: Optional[Integer]
+    cload5: Optional[Integer]
+    percpu: Optional[Boolean]
+    wload1: Optional[Integer]
+    wload15: Optional[Integer]
+    wload5: Optional[Integer]
+  class: true
+  remote: false
+swap:
+  args:
+    allswaps: Optional[Boolean]
+    noswap: Optional[Enum['ok', 'warning', 'critical', 'unknown']]
+  class: true
+  extra_args:
+    cfree: Optional[Integer]
+    wfree: Optional[Integer]
+  remote: false
+users:
+  args:
+    cgreater: Optional[Integer]
+    wgreater: Optional[Integer]
+  class: true
+  remote: false

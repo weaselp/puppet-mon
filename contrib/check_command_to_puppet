@@ -67,23 +67,29 @@ class CheckCommand():
     self.check_args = { k[common_prefix_len:]:v for k,v in check_args.items()}
 
   def _process_icinga2_check_args(self):
-    for argname, argopts in self.check_args.items():
+    for argname in list(self.check_args.keys()) + list(self.config.get('extra_args', {}).keys()):
+      if argname not in self.check_args:
+        self.check_args[argname] = { 'var': True }
 
-     try:
-       typespec = self.config['args'][argname]
-     except KeyError:
-       typespec = None
+      try:
+        typespec = self.config['args'][argname]
+      except KeyError:
+        try:
+          typespec = self.config['extra_args'][argname]
+        except KeyError:
+          typespec = None
 
-     if typespec is None:
-       if argopts.get('type') == 'bool':
-         typespec = 'Optional[Boolean]'
-     self.config['args'][argname] = typespec
+      if typespec is None:
+        if self.check_args[argname].get('type') == 'bool':
+          typespec = 'Optional[Boolean]'
+      if not argname in self.config.get('extra_args', {}):
+        self.config['args'][argname] = typespec
 
 
-     if typespec is None:
-       self.check_args[argname]['param_spec'] = f'${argname}'
-     else:
-       self.check_args[argname]['param_spec'] = f'{typespec} ${argname}'
+      if typespec is None:
+        self.check_args[argname]['param_spec'] = f'${argname}'
+      else:
+        self.check_args[argname]['param_spec'] = f'{typespec} ${argname}'
 
     self.check_args['service_name'] = {
       'description'   : 'Name of this icinga2 service',
