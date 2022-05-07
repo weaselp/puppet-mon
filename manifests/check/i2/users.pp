@@ -10,16 +10,19 @@
 #   Set CRITICAL status if more than INTEGER users are logged in
 # @param wgreater
 #   Set WARNING status if more than INTEGER users are logged in
-class mon::service::users (
-  String $service_name           = 'users',
+define mon::check::i2::users (
+  String $service_name           = $title,
   Optional[String] $display_name = undef,
   Optional[Integer] $cgreater    = undef,
   Optional[Integer] $wgreater    = undef,
 ) {
-  mon::check::users { 'users' :
-    service_name => $service_name,
-    display_name => $display_name,
-    cgreater     => $cgreater,
-    wgreater     => $wgreater,
+  mon::icinga2::object::service { "i2::users::${title}" :
+    check_command => 'users',
+    service_name  => $service_name,
+    display_name  => $display_name,
+    vars          => {
+      cgreater => $cgreater,
+      wgreater => $wgreater,
+    }.delete_undef_values(),
   }
 }

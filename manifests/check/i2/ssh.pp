@@ -15,16 +15,16 @@
 #   Port number (default: 22)
 # @param timeout
 #   Seconds before connection times out (default: 10)
-define mon::check::ssh (
-  String $service_name           = $title,
-  Optional[String] $display_name = undef,
-  Stdlib::Host $address          = undef,
-  Optional[Boolean] $ipv4        = undef,
-  Optional[Boolean] $ipv6        = undef,
-  Optional[Stdlib::Port] $port   = undef,
-  Optional[Integer] $timeout     = undef,
+define mon::check::i2::ssh (
+  String $service_name            = $title,
+  Optional[String] $display_name  = undef,
+  Optional[Stdlib::Host] $address = undef,
+  Optional[Boolean] $ipv4         = undef,
+  Optional[Boolean] $ipv6         = undef,
+  Optional[Stdlib::Port] $port    = undef,
+  Optional[Integer] $timeout      = undef,
 ) {
-  mon::icinga2::object::service { "ssh::${title}" :
+  mon::icinga2::object::service { "i2::ssh::${title}" :
     check_command => 'ssh',
     local         => false,
     service_name  => $service_name,

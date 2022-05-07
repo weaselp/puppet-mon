@@ -20,7 +20,7 @@
 #   Exit with WARNING status if load average exceeds WLOADn
 # @param wload5
 #   Exit with WARNING status if load average exceeds WLOADn
-define mon::check::load (
+define mon::check::i2::load (
   String $service_name           = $title,
   Optional[String] $display_name = undef,
   Optional[Integer] $cload1      = undef,
@@ -31,7 +31,7 @@ define mon::check::load (
   Optional[Integer] $wload15     = undef,
   Optional[Integer] $wload5      = undef,
 ) {
-  mon::icinga2::object::service { "load::${title}" :
+  mon::icinga2::object::service { "i2::load::${title}" :
     check_command => 'load',
     service_name  => $service_name,
     display_name  => $display_name,

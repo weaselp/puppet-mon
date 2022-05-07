@@ -36,7 +36,7 @@
 #   Only scan for processes with VSZ higher than indicated
 # @param warning
 #   Generate warning state if metric is outside this range
-class mon::service::procs (
+class mon::service::i2::procs (
   String $service_name             = 'procs',
   Optional[String] $display_name   = undef,
   Optional[String] $argument       = undef,
@@ -55,7 +55,7 @@ class mon::service::procs (
   $vsz                             = undef,
   $warning                         = undef,
 ) {
-  mon::check::procs { 'procs' :
+  mon::check::i2::procs { 'i2::procs' :
     service_name   => $service_name,
     display_name   => $display_name,
     argument       => $argument,

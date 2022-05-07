@@ -41,6 +41,8 @@ class CheckCommand():
   def __init__(self, json_attrs, config):
     self.name = json_attrs['__name']
     assert(re.match(r'^[a-z0-9_]+$', self.name))
+    self.prefixed_name = args.prefix + self.name
+    self.prefixed_path = args.prefix.replace('::', '/') + self.name.replace('::', '/')
     self.config = config
     self.config['args'] = self.config.get('args', {})
     self.config['remote'] = self.config.get('remote', False)
@@ -155,20 +157,21 @@ class CheckCommand():
     pf(fh,  '}')
 
   def write_puppet_files(self):
-    with open(args.define_path + '/' + self.name +'.pp', 'wt') as fh:
-      type_name = f'mon::check::{self.name}'
-      target_resource_name = '"%s::${title}"'%(self.name)
+    with open(args.define_path + '/' + self.prefixed_path +'.pp', 'wt') as fh:
+      type_name = f'mon::check::{self.prefixed_name}'
+      target_resource_name = '"%s::${title}"'%(self.prefixed_name)
       self.print_puppet(fh, type_name, target_resource_name)
 
     if self.config['class']:
-      with open(args.check_class + '/' + self.name +'.pp', 'wt') as fh:
-        class_name = f'mon::service::{self.name}'
-        self.print_puppet(fh, class_name, f"'{self.name}'", puppet_type='class', target_resource_type=type_name)
+      with open(args.check_class + '/' + self.prefixed_path +'.pp', 'wt') as fh:
+        class_name = f'mon::service::{self.prefixed_name}'
+        self.print_puppet(fh, class_name, f"'{self.prefixed_name}'", puppet_type='class', target_resource_type=type_name)
 
 parser = argparse.ArgumentParser(description='convert json of icinga2 check command object to a puppet class')
 parser.add_argument('-l', '--list', action='store_true', default=False, help='list available check commands')
 parser.add_argument('-d', '--define-path', default='check', help='write check type to this dir')
 parser.add_argument('-c', '--check-class', default='service', help='write check check class to this dir')
+parser.add_argument('-p', '--prefix', default='i2::', help='prefix for class and type names')
 parser.add_argument('-C', '--config', default='.check_command_to_puppet.yaml', help='config file for check_command_to_puppet')
 parser.add_argument('command', nargs='*', help='commands to process')
 args = parser.parse_args()

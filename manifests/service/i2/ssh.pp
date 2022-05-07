@@ -15,16 +15,16 @@
 #   Port number (default: 22)
 # @param timeout
 #   Seconds before connection times out (default: 10)
-class mon::service::ssh (
-  String $service_name           = 'ssh',
-  Optional[String] $display_name = undef,
-  Stdlib::Host $address          = undef,
-  Optional[Boolean] $ipv4        = undef,
-  Optional[Boolean] $ipv6        = undef,
-  Optional[Stdlib::Port] $port   = undef,
-  Optional[Integer] $timeout     = undef,
+class mon::service::i2::ssh (
+  String $service_name            = 'ssh',
+  Optional[String] $display_name  = undef,
+  Optional[Stdlib::Host] $address = undef,
+  Optional[Boolean] $ipv4         = undef,
+  Optional[Boolean] $ipv6         = undef,
+  Optional[Stdlib::Port] $port    = undef,
+  Optional[Integer] $timeout      = undef,
 ) {
-  mon::check::ssh { 'ssh' :
+  mon::check::i2::ssh { 'i2::ssh' :
     service_name => $service_name,
     display_name => $display_name,
     address      => $address,

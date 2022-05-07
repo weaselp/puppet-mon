@@ -20,7 +20,7 @@
 #   Exit with WARNING status if load average exceeds WLOADn
 # @param wload5
 #   Exit with WARNING status if load average exceeds WLOADn
-class mon::service::load (
+class mon::service::i2::load (
   String $service_name           = 'load',
   Optional[String] $display_name = undef,
   Optional[Integer] $cload1      = undef,
@@ -31,7 +31,7 @@ class mon::service::load (
   Optional[Integer] $wload15     = undef,
   Optional[Integer] $wload5      = undef,
 ) {
-  mon::check::load { 'load' :
+  mon::check::i2::load { 'i2::load' :
     service_name => $service_name,
     display_name => $display_name,
     cload1       => $cload1,

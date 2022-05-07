@@ -20,8 +20,8 @@
 #   warning threshold pair
 # @param wrta
 #   warning threshold pair
-class mon::service::ping6 (
-  String $service_name                                 = 'ping6',
+define mon::check::i2::ping6 (
+  String $service_name                                 = $title,
   Optional[String] $display_name                       = undef,
   Optional[Stdlib::IP::Address::V6::Nosubnet] $address = undef,
   $cpl                                                 = undef,
@@ -31,15 +31,19 @@ class mon::service::ping6 (
   $wpl                                                 = undef,
   $wrta                                                = undef,
 ) {
-  mon::check::ping6 { 'ping6' :
-    service_name => $service_name,
-    display_name => $display_name,
-    address      => $address,
-    cpl          => $cpl,
-    crta         => $crta,
-    packets      => $packets,
-    timeout      => $timeout,
-    wpl          => $wpl,
-    wrta         => $wrta,
+  mon::icinga2::object::service { "i2::ping6::${title}" :
+    check_command => 'ping6',
+    local         => false,
+    service_name  => $service_name,
+    display_name  => $display_name,
+    vars          => {
+      address => $address,
+      cpl     => $cpl,
+      crta    => $crta,
+      packets => $packets,
+      timeout => $timeout,
+      wpl     => $wpl,
+      wrta    => $wrta,
+    }.delete_undef_values(),
   }
 }

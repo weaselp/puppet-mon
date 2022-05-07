@@ -12,7 +12,7 @@
 # @param noswap
 #   Resulting state when there is no swap regardless of thresholds. Possible values are "ok", "warning", "critical", "unknown". Defaults to "critical"
 # @param wfree
-define mon::check::swap (
+define mon::check::i2::swap (
   String $service_name                                           = $title,
   Optional[String] $display_name                                 = undef,
   Optional[Boolean] $allswaps                                    = undef,
@@ -20,7 +20,7 @@ define mon::check::swap (
   Optional[Enum['ok', 'warning', 'critical', 'unknown']] $noswap = undef,
   Optional[Integer] $wfree                                       = undef,
 ) {
-  mon::icinga2::object::service { "swap::${title}" :
+  mon::icinga2::object::service { "i2::swap::${title}" :
     check_command => 'swap',
     service_name  => $service_name,
     display_name  => $display_name,

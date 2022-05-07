@@ -31,7 +31,7 @@ ping6:
   remote: true
 ssh:
   args:
-    address: Stdlib::Host
+    address: Optional[Stdlib::Host]
     ipv4: Optional[Boolean]
     ipv6: Optional[Boolean]
     port: Optional[Stdlib::Port]
