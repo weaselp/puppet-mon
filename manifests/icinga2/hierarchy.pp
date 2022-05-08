@@ -42,7 +42,7 @@ class mon::icinga2::hierarchy (
 
   @@icinga2::object::endpoint { $trusted['certname']:
     tag          => $export_tags,
-    host         => $facts['ipaddress6'],
+    host         => $trusted['certname'],
     log_duration => $log_duration,
   }
 
