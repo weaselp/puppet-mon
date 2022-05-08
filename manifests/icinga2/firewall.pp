@@ -4,6 +4,19 @@ class mon::icinga2::firewall (
   assert_private()
   assert_type(Boolean, $mon::icinga2::is_master)
 
+  $my_addresses = $facts['networking']['interfaces'].map |$if, $data| {
+    pick($data['bindings'],[]).map |$binding| {
+      $binding['address']
+    } +
+    pick($data['bindings6'],[]).map |$binding| {
+      if $binding['scope6'] == 'global' {
+        $binding['address']
+      }
+    }
+  }.flatten().delete_undef_values().unique().filter |$addr| {
+    $addr !~ /^127\./
+  }
+
   # Set up firewalling
   case $mon::icinga2::firewall {
     'nft': {
@@ -18,7 +31,7 @@ class mon::icinga2::firewall (
         }
         @@nft::simple{ "icinga2-access-${trusted['certname']}":
           tag   => $nft_export_tags,
-          saddr => $facts['ipaddress6'],
+          saddr => $my_addresses,
           chain => 'icinga2api',
         }
       }
@@ -42,7 +55,7 @@ class mon::icinga2::firewall (
         }
         @@ferm::rule::simple{ "icinga2-access-${trusted['certname']}":
           tag   => $nft_export_tags,
-          saddr => $facts['ipaddress6'],
+          saddr => $my_addresses,
           chain => 'icinga2api',
         }
       }
