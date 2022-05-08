@@ -46,6 +46,9 @@ class mon::icinga2 (
 
   ensure_packages(['monitoring-plugins'])
 
+  class{ 'mon::icinga2::firewall':
+  }
+
   file { [
     '/etc/icinga2/conf.d',
     '/etc/icinga2/zones.d',
