@@ -4,24 +4,7 @@ class mon::icinga2::firewall (
   assert_private()
   assert_type(Boolean, $mon::icinga2::is_master)
 
-  $my_addresses = $facts['networking']['interfaces'].map |$if, $data| {
-    pick($data['bindings'],[]).map |$binding| {
-      $binding['address']
-    } +
-    pick($data['bindings6'],[]).map |$binding| {
-      # old debian.org puppet does not have that
-      #if $binding['scope6'] == 'global' {
-        $binding['address']
-      #}
-    }
-  }.flatten().delete_undef_values().unique().filter |$addr| {
-    true
-    and ! ip_in_cidr($addr, '127.0.0.0/8') # IPv4 localhost [RFC6890]
-    and ! ip_in_cidr($addr, '::1/128')     # IPv6 localhost [RFC6890]
-    and ! ip_in_cidr($addr, '169.254.0.0/16') # IPv4 link local [RFC6890]
-    and ! ip_in_cidr($addr, 'fe80::/10')      # IPv6 link local [RFC6890]
-  }
-
+  $my_addresses = $facts['mon_icinga2_sources_addresses']
   # Set up firewalling
   case $mon::icinga2::firewall {
     'nft': {
@@ -34,10 +17,12 @@ class mon::icinga2::firewall (
         } else {
           $nft_export_tags = [ "to-${mon::icinga2::parent_zone}" ]
         }
-        @@nft::simple{ "icinga2-access-${trusted['certname']}":
-          tag   => $nft_export_tags,
-          saddr => $my_addresses,
-          chain => 'icinga2api',
+        if $my_addresses {
+          @@nft::simple{ "icinga2-access-${trusted['certname']}":
+            tag   => $nft_export_tags,
+            saddr => $my_addresses,
+            chain => 'icinga2api',
+          }
         }
       }
     }
@@ -58,10 +43,12 @@ class mon::icinga2::firewall (
         } else {
           $nft_export_tags = [ "mon::icinga2::hierarchy::icinga2api-firewall::to-${mon::icinga2::parent_zone}" ]
         }
-        @@ferm::rule::simple{ "icinga2-access-${trusted['certname']}":
-          tag   => $nft_export_tags,
-          saddr => $my_addresses,
-          chain => 'icinga2api',
+        if $my_addresses {
+          @@ferm::rule::simple{ "icinga2-access-${trusted['certname']}":
+            tag   => $nft_export_tags,
+            saddr => $my_addresses,
+            chain => 'icinga2api',
+          }
         }
       }
     }
