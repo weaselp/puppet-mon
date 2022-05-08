@@ -12,6 +12,9 @@
 #   Percentage of packet loss to trigger an alarm state
 # @param wrta
 #   round trip average travel time (ms) which triggers a WARNING state
+#
+# @param rfc1918_addresses
+#   Add ping checks for IPv4 Private-Use (RFC1918) addresses
 class mon::service::ping (
   Optional[Integer[0,100]] $cpl = undef,
   Optional[Integer] $crta       = undef,
@@ -19,6 +22,7 @@ class mon::service::ping (
   Optional[Integer] $timeout    = undef,
   Optional[Integer[0,100]] $wpl = undef,
   Optional[Integer] $wrta       = undef,
+  Boolean $rfc1918_addresses = false,
 ) {
   $my_addresses = $facts['networking']['interfaces'].map |$if, $data| {
     pick($data['bindings'],[]).map |$binding| {
@@ -36,6 +40,9 @@ class mon::service::ping (
     and ! ip_in_cidr($addr, '::1/128')     # IPv6 localhost [RFC6890]
     and ! ip_in_cidr($addr, '169.254.0.0/16') # IPv4 link local [RFC6890]
     and ! ip_in_cidr($addr, 'fe80::/10')      # IPv6 link local [RFC6890]
+    and ($rfc1918_addresses or ! ip_in_cidr($addr, '10.0.0.0/8'))     # IPv4 Private-Use [RFC1968; RFC6890]
+    and ($rfc1918_addresses or ! ip_in_cidr($addr, '172.16.0.0/12'))  # IPv4 Private-Use [RFC1968; RFC6890]
+    and ($rfc1918_addresses or ! ip_in_cidr($addr, '192.168.0.0/16')) # IPv4 Private-Use [RFC1968; RFC6890]
   }
 
   $my_addresses.each |$address| {
