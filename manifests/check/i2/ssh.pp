@@ -30,11 +30,11 @@ define mon::check::i2::ssh (
     service_name  => $service_name,
     display_name  => $display_name,
     vars          => {
-      address => $address,
-      ipv4    => $ipv4,
-      ipv6    => $ipv6,
-      port    => $port,
-      timeout => $timeout,
+      ssh_address => $address,
+      ssh_ipv4    => $ipv4,
+      ssh_ipv6    => $ipv6,
+      ssh_port    => $port,
+      ssh_timeout => $timeout,
     }.delete_undef_values(),
   }
 }

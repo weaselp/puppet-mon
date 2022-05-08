@@ -21,8 +21,8 @@ define mon::check::i2::users (
     service_name  => $service_name,
     display_name  => $display_name,
     vars          => {
-      cgreater => $cgreater,
-      wgreater => $wgreater,
+      users_cgreater => $cgreater,
+      users_wgreater => $wgreater,
     }.delete_undef_values(),
   }
 }

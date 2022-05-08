@@ -1,97 +1,97 @@
 --- 
 procs:
   args:
-    argument: Optional[String]
-    argument_regex: Optional[String]
-    command: Optional[String]
-    critical: null
-    metric: null
-    nokthreads: Optional[Boolean]
-    pcpu: null
-    ppid: Optional[Integer]
-    rss: null
-    state: null
-    timeout: null
-    traditional: Optional[Boolean]
-    user: null
-    vsz: null
-    warning: null
+    procs_argument: Optional[String]
+    procs_argument_regex: Optional[String]
+    procs_command: Optional[String]
+    procs_critical: null
+    procs_metric: null
+    procs_nokthreads: Optional[Boolean]
+    procs_pcpu: null
+    procs_ppid: Optional[Integer]
+    procs_rss: null
+    procs_state: null
+    procs_timeout: null
+    procs_traditional: Optional[Boolean]
+    procs_user: null
+    procs_vsz: null
+    procs_warning: null
   class: true
   remote: false
 ping6:
   args:
-    address: Optional[Stdlib::IP::Address::V6::Nosubnet]
-    cpl: null
-    crta: null
-    packets: Optional[Integer]
-    timeout: null
-    wpl: null
-    wrta: null
+    ping_address: Optional[Stdlib::IP::Address::V6::Nosubnet]
+    ping_cpl: null
+    ping_crta: null
+    ping_packets: Optional[Integer]
+    ping_timeout: null
+    ping_wpl: null
+    ping_wrta: null
   class: true
   remote: true
 ssh:
   args:
-    address: Optional[Stdlib::Host]
-    ipv4: Optional[Boolean]
-    ipv6: Optional[Boolean]
-    port: Optional[Stdlib::Port]
-    timeout: Optional[Integer]
+    ssh_address: Optional[Stdlib::Host]
+    ssh_ipv4: Optional[Boolean]
+    ssh_ipv6: Optional[Boolean]
+    ssh_port: Optional[Stdlib::Port]
+    ssh_timeout: Optional[Integer]
   class: true
   remote: true
 disk:
   args:
-    all: Optional[Boolean]
-    cfree: 'Optional[Variant[Integer,Pattern[/\A[0-9]+%\z/]]]'
-    clear: Optional[Boolean]
-    ereg_path: Optional[Variant[String,Array[String]]]
-    eregi_path: Optional[Variant[String,Array[String]]]
-    errors_only: Optional[Boolean]
-    exact_match: Optional[Boolean]
-    exclude_type: Optional[Variant[String,Array[String]]]
-    group: null
-    ignore_ereg_path: Optional[Variant[String,Array[String]]]
-    ignore_eregi_path: Optional[Variant[String,Array[String]]]
-    ignore_reserved: Optional[Boolean]
-    include_type: Optional[Variant[String,Array[String]]]
-    inode_cfree: Optional[Integer[0,100]]
-    inode_wfree: Optional[Integer[0,100]]
-    kilobytes: Optional[Boolean]
-    local: Optional[Boolean]
-    megabytes: Optional[Boolean]
-    mountpoint: Optional[Boolean]
-    partition: Undef
-    partition_excluded: Undef
-    partitions: Optional[Variant[Stdlib::Absolutepath,Array[Stdlib::Absolutepath]]]
-    partitions_excluded: Optional[Variant[Stdlib::Absolutepath,Array[Stdlib::Absolutepath]]]
-    stat_remote_fs: Optional[Boolean]
-    timeout: null
-    units: "Optional[Enum['bytes', 'kB', 'MB', 'GB', 'TB']]"
-    wfree: 'Optional[Variant[Integer,Pattern[/\A[0-9]+%\z/]]]'
+    disk_all: Optional[Boolean]
+    disk_cfree: 'Optional[Variant[Integer,Pattern[/\A[0-9]+%\z/]]]'
+    disk_clear: Optional[Boolean]
+    disk_ereg_path: Optional[Variant[String,Array[String]]]
+    disk_eregi_path: Optional[Variant[String,Array[String]]]
+    disk_errors_only: Optional[Boolean]
+    disk_exact_match: Optional[Boolean]
+    disk_exclude_type: Optional[Variant[String,Array[String]]]
+    disk_group: null
+    disk_ignore_ereg_path: Optional[Variant[String,Array[String]]]
+    disk_ignore_eregi_path: Optional[Variant[String,Array[String]]]
+    disk_ignore_reserved: Optional[Boolean]
+    disk_include_type: Optional[Variant[String,Array[String]]]
+    disk_inode_cfree: Optional[Integer[0,100]]
+    disk_inode_wfree: Optional[Integer[0,100]]
+    disk_kilobytes: Optional[Boolean]
+    disk_local: Optional[Boolean]
+    disk_megabytes: Optional[Boolean]
+    disk_mountpoint: Optional[Boolean]
+    disk_partition: Undef
+    disk_partition_excluded: Undef
+    disk_partitions: Optional[Variant[Stdlib::Absolutepath,Array[Stdlib::Absolutepath]]]
+    disk_partitions_excluded: Optional[Variant[Stdlib::Absolutepath,Array[Stdlib::Absolutepath]]]
+    disk_stat_remote_fs: Optional[Boolean]
+    disk_timeout: null
+    disk_units: "Optional[Enum['bytes', 'kB', 'MB', 'GB', 'TB']]"
+    disk_wfree: 'Optional[Variant[Integer,Pattern[/\A[0-9]+%\z/]]]'
   class: true
   remote: false
 load:
   args:
-    cload1: Optional[Integer]
-    cload15: Optional[Integer]
-    cload5: Optional[Integer]
-    percpu: Optional[Boolean]
-    wload1: Optional[Integer]
-    wload15: Optional[Integer]
-    wload5: Optional[Integer]
+    load_cload1: Optional[Integer]
+    load_cload15: Optional[Integer]
+    load_cload5: Optional[Integer]
+    load_percpu: Optional[Boolean]
+    load_wload1: Optional[Integer]
+    load_wload15: Optional[Integer]
+    load_wload5: Optional[Integer]
   class: true
   remote: false
 swap:
   args:
-    allswaps: Optional[Boolean]
-    noswap: Optional[Enum['ok', 'warning', 'critical', 'unknown']]
+    swap_allswaps: Optional[Boolean]
+    swap_noswap: Optional[Enum['ok', 'warning', 'critical', 'unknown']]
   class: true
   extra_args:
-    cfree: Optional[Integer]
-    wfree: Optional[Integer]
+    swap_cfree: Optional[Integer]
+    swap_wfree: Optional[Integer]
   remote: false
 users:
   args:
-    cgreater: Optional[Integer]
-    wgreater: Optional[Integer]
+    users_cgreater: Optional[Integer]
+    users_wgreater: Optional[Integer]
   class: true
   remote: false

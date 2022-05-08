@@ -37,13 +37,13 @@ define mon::check::i2::ping6 (
     service_name  => $service_name,
     display_name  => $display_name,
     vars          => {
-      address => $address,
-      cpl     => $cpl,
-      crta    => $crta,
-      packets => $packets,
-      timeout => $timeout,
-      wpl     => $wpl,
-      wrta    => $wrta,
+      ping_address => $address,
+      ping_cpl     => $cpl,
+      ping_crta    => $crta,
+      ping_packets => $packets,
+      ping_timeout => $timeout,
+      ping_wpl     => $wpl,
+      ping_wrta    => $wrta,
     }.delete_undef_values(),
   }
 }

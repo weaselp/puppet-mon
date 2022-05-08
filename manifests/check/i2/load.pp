@@ -36,13 +36,13 @@ define mon::check::i2::load (
     service_name  => $service_name,
     display_name  => $display_name,
     vars          => {
-      cload1  => $cload1,
-      cload15 => $cload15,
-      cload5  => $cload5,
-      percpu  => $percpu,
-      wload1  => $wload1,
-      wload15 => $wload15,
-      wload5  => $wload5,
+      load_cload1  => $cload1,
+      load_cload15 => $cload15,
+      load_cload5  => $cload5,
+      load_percpu  => $percpu,
+      load_wload1  => $wload1,
+      load_wload15 => $wload15,
+      load_wload5  => $wload5,
     }.delete_undef_values(),
   }
 }

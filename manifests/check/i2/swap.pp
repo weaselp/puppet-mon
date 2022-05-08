@@ -25,10 +25,10 @@ define mon::check::i2::swap (
     service_name  => $service_name,
     display_name  => $display_name,
     vars          => {
-      allswaps => $allswaps,
-      cfree    => $cfree,
-      noswap   => $noswap,
-      wfree    => $wfree,
+      swap_allswaps => $allswaps,
+      swap_cfree    => $cfree,
+      swap_noswap   => $noswap,
+      swap_wfree    => $wfree,
     }.delete_undef_values(),
   }
 }
