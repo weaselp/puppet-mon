@@ -33,6 +33,7 @@ define mon::check::i2::ping (
 ) {
   mon::icinga2::object::service { "i2::ping::${title}" :
     check_command => 'ping',
+    local         => false,
     service_name  => $service_name,
     display_name  => $display_name,
     vars          => {

@@ -49,7 +49,7 @@ ping:
     ping_wpl: Percentage of packet loss to trigger an alarm state
     ping_wrta: round trip average travel time (ms) which triggers a WARNING state
   class: true
-  remote: false
+  remote: true
 ssh:
   args:
     ssh_address: Optional[Stdlib::Host]
