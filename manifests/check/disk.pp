@@ -27,6 +27,9 @@
 # @param units
 #   Choose bytes, kB, MB, GB, TB (default: MB)
 #
+# @param errors_only
+#   Display only devices/mountpoints with errors
+#
 # @param ignore_in_disk_all
 #   Automatically add the filesystem mount point or type or regex to the list of
 #   elements ignored by the disk-all check.
@@ -47,6 +50,8 @@ define mon::check::disk (
   Optional[Integer[0,100]] $inode_cfree                                           = if $cfree =~ Pattern[/\A[0-9]+%\z/] { Integer($cfree.regsubst('%','')) } else { undef },
 
   Boolean $ignore_in_disk_all                                                     = true,
+  Boolean $errors_only =
+    $include_type !~ Undef or $ereg_path !~ Undef or $eregi_path != Undef or Array($partitions, true).delete_undef_values().length() != 1,
 ) {
   $num_defined_filters = [$title, $include_type, $ereg_path, $eregi_path].delete_undef_values().length()
   if $num_defined_filters == 0 {
