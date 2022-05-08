@@ -15,12 +15,12 @@
 # @param units
 #   Choose bytes, kB, MB, GB, TB (default: MB)
 class mon::service::disk_all (
-  Variant[Integer,Pattern[/\A[0-9]+%\z/]] $wfree                        = '10%',
-  Variant[Integer,Pattern[/\A[0-9]+%\z/]] $cfree                        = '20%',
+  Variant[Integer,Pattern[/\A[0-9]+%\z/]] $wfree          = '10%',
+  Variant[Integer,Pattern[/\A[0-9]+%\z/]] $cfree          = '20%',
 
-  Optional[Enum['bytes', 'kB', 'MB', 'GB', 'TB']] $units                          = undef,
-  Optional[Integer[0,100]] $inode_wfree                                           = if $wfree =~ Pattern[/\A[0-9]+%\z/] { Integer($wfree.regsubst('%','')) } else { 20 },
-  Optional[Integer[0,100]] $inode_cfree                                           = if $cfree =~ Pattern[/\A[0-9]+%\z/] { Integer($cfree.regsubst('%','')) } else { 10 },
+  Optional[Enum['bytes', 'kB', 'MB', 'GB', 'TB']] $units  = undef,
+  Integer[0,100] $inode_wfree                             = if $wfree =~ Pattern[/\A[0-9]+%\z/] { Integer($wfree.regsubst('%','')) } else { 20 },
+  Integer[0,100] $inode_cfree                             = if $cfree =~ Pattern[/\A[0-9]+%\z/] { Integer($cfree.regsubst('%','')) } else { 10 },
 ) {
   $exclude_types_base = [
     'cgroup',
