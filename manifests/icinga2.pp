@@ -46,6 +46,12 @@ class mon::icinga2 (
 
   ensure_packages(['monitoring-plugins'])
 
+  mon::misc::add_info_fact { "mon::check::disk/${title}":
+    data => {
+      'icinga2_masters' => $icinga2_masters,
+    },
+  }
+
   class{ 'mon::icinga2::firewall':
   }
 
