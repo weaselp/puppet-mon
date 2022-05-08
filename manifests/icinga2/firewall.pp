@@ -9,12 +9,17 @@ class mon::icinga2::firewall (
       $binding['address']
     } +
     pick($data['bindings6'],[]).map |$binding| {
-      if $binding['scope6'] == 'global' {
+      # old debian.org puppet does not have that
+      #if $binding['scope6'] == 'global' {
         $binding['address']
-      }
+      #}
     }
   }.flatten().delete_undef_values().unique().filter |$addr| {
-    $addr !~ /^127\./
+    true
+    and ! ip_in_cidr($addr, '127.0.0.0/8') # IPv4 localhost [RFC6890]
+    and ! ip_in_cidr($addr, '::1/128')     # IPv6 localhost [RFC6890]
+    and ! ip_in_cidr($addr, '169.254.0.0/16') # IPv4 link local [RFC6890]
+    and ! ip_in_cidr($addr, 'fe80::/10')      # IPv6 link local [RFC6890]
   }
 
   # Set up firewalling
