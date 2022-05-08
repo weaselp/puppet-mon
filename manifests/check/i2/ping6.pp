@@ -9,27 +9,27 @@
 # @param address
 #   host to ping
 # @param cpl
-#   critical threshold pair
+#   Percentage of packet loss to trigger an alarm state
 # @param crta
-#   critical threshold pair
+#   round trip average travel time (ms) which triggers a CRITICAL state
 # @param packets
 #   number of ICMP ECHO packets to send (Default: 5)
 # @param timeout
 #   Seconds before connection times out (default: 10)
 # @param wpl
-#   warning threshold pair
+#   Percentage of packet loss to trigger an alarm state
 # @param wrta
-#   warning threshold pair
+#   round trip average travel time (ms) which triggers a WARNING state
 define mon::check::i2::ping6 (
   String $service_name                                 = $title,
   Optional[String] $display_name                       = undef,
   Optional[Stdlib::IP::Address::V6::Nosubnet] $address = undef,
-  $cpl                                                 = undef,
-  $crta                                                = undef,
+  Optional[Integer[0,100]] $cpl                        = undef,
+  Optional[Integer] $crta                              = undef,
   Optional[Integer] $packets                           = undef,
-  $timeout                                             = undef,
-  $wpl                                                 = undef,
-  $wrta                                                = undef,
+  Optional[Integer] $timeout                           = undef,
+  Optional[Integer[0,100]] $wpl                        = undef,
+  Optional[Integer] $wrta                              = undef,
 ) {
   mon::icinga2::object::service { "i2::ping6::${title}" :
     check_command => 'ping6',

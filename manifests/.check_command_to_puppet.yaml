@@ -21,14 +21,35 @@ procs:
 ping6:
   args:
     ping_address: Optional[Stdlib::IP::Address::V6::Nosubnet]
-    ping_cpl: null
-    ping_crta: null
+    ping_cpl: Optional[Integer[0,100]]
+    ping_crta: Optional[Integer]
     ping_packets: Optional[Integer]
-    ping_timeout: null
-    ping_wpl: null
-    ping_wrta: null
+    ping_timeout: Optional[Integer]
+    ping_wpl: Optional[Integer[0,100]]
+    ping_wrta: Optional[Integer]
+  description:
+    ping_cpl: Percentage of packet loss to trigger an alarm state
+    ping_crta: round trip average travel time (ms) which triggers a CRITICAL state
+    ping_wpl: Percentage of packet loss to trigger an alarm state
+    ping_wrta: round trip average travel time (ms) which triggers a WARNING state
   class: true
   remote: true
+ping:
+  args:
+    ping_address: Optional[Stdlib::IP::Address::Nosubnet]
+    ping_cpl: Optional[Integer[0,100]]
+    ping_crta: Optional[Integer]
+    ping_packets: Optional[Integer]
+    ping_timeout: Optional[Integer]
+    ping_wpl: Optional[Integer[0,100]]
+    ping_wrta: Optional[Integer]
+  description:
+    ping_cpl: Percentage of packet loss to trigger an alarm state
+    ping_crta: round trip average travel time (ms) which triggers a CRITICAL state
+    ping_wpl: Percentage of packet loss to trigger an alarm state
+    ping_wrta: round trip average travel time (ms) which triggers a WARNING state
+  class: true
+  remote: false
 ssh:
   args:
     ssh_address: Optional[Stdlib::Host]
