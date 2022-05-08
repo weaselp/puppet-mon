@@ -59,8 +59,6 @@ disk:
     disk_local: Optional[Boolean]
     disk_megabytes: Optional[Boolean]
     disk_mountpoint: Optional[Boolean]
-    disk_partition: Undef
-    disk_partition_excluded: Undef
     disk_partitions: Optional[Variant[Stdlib::Absolutepath,Array[Stdlib::Absolutepath]]]
     disk_partitions_excluded: Optional[Variant[Stdlib::Absolutepath,Array[Stdlib::Absolutepath]]]
     disk_stat_remote_fs: Optional[Boolean]
@@ -69,6 +67,9 @@ disk:
     disk_wfree: 'Optional[Variant[Integer,Pattern[/\A[0-9]+%\z/]]]'
   class: true
   remote: false
+  drop_keys:
+    - disk_partition
+    - disk_partition_excluded
 load:
   args:
     load_cload1: Optional[Integer]

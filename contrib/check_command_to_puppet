@@ -70,6 +70,9 @@ class CheckCommand():
       if argname not in self.check_args:
         self.check_args[argname] = { 'var': True }
 
+    for k in self.config.get('drop_keys', []):
+      del self.check_args[k]
+
     common_prefix_len = len(find_common_prefix(self.check_args.keys()))
     for k in self.check_args:
       self.check_args[k]['puppet_name'] = k[common_prefix_len:]

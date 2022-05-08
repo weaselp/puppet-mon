@@ -44,8 +44,6 @@
 #   Same as --units MB
 # @param mountpoint
 #   Display the mountpoint instead of the partition
-# @param partition
-# @param partition_excluded
 # @param partitions
 #   Path or partition (may be repeated)
 # @param partitions_excluded
@@ -80,8 +78,6 @@ define mon::check::i2::disk (
   Optional[Boolean] $local                                                                 = undef,
   Optional[Boolean] $megabytes                                                             = undef,
   Optional[Boolean] $mountpoint                                                            = undef,
-  Undef $partition                                                                         = undef,
-  Undef $partition_excluded                                                                = undef,
   Optional[Variant[Stdlib::Absolutepath,Array[Stdlib::Absolutepath]]] $partitions          = undef,
   Optional[Variant[Stdlib::Absolutepath,Array[Stdlib::Absolutepath]]] $partitions_excluded = undef,
   Optional[Boolean] $stat_remote_fs                                                        = undef,
@@ -113,8 +109,6 @@ define mon::check::i2::disk (
       disk_local               => $local,
       disk_megabytes           => $megabytes,
       disk_mountpoint          => $mountpoint,
-      disk_partition           => $partition,
-      disk_partition_excluded  => $partition_excluded,
       disk_partitions          => $partitions,
       disk_partitions_excluded => $partitions_excluded,
       disk_stat_remote_fs      => $stat_remote_fs,
