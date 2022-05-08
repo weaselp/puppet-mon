@@ -20,6 +20,10 @@
 #  Dictionary of icingaweb roles with their privileges.
 #  Cf. icingaweb2::config::role
 #  Only needed on the master
+#
+# @param checks
+#  List of checks to instantiate on this system.  Key from check class to a hash
+#  of check name and parameters.
 class mon::icinga2 (
   Array[Stdlib::Host, 1, 2]     $icinga2_masters,
   Stdlib::Host                  $parent_zone = 'master',
@@ -30,6 +34,8 @@ class mon::icinga2 (
   Optional[String] $ido_db_password = undef,
   Optional[String] $icingaweb_api_password = undef,
   Hash[String, Hash[String,String]] $icingaweb_roles = {},
+
+  Hash[String, Hash] $checks = {}
 ) {
   $is_master = $trusted['certname'] in $icinga2_masters
   $is_primary = $trusted['certname'] == $icinga2_masters[0] # sets up master zone
@@ -66,4 +72,12 @@ class mon::icinga2 (
   }
 
   include mon::services
+
+  $checks.each|$check_type, $check_definitions| {
+    if defined("mon::${check_type}") {
+      create_resources("mon::${check_type}", $check_definitions)
+    } else {
+      fail("Check type mon::${check_type} not found")
+    }
+  }
 }
