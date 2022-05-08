@@ -27,6 +27,7 @@ class mon::service::disk_all (
     'configfs',
     'debugfs',
     'devpts',
+    'devtmpfs',
     'hugetlbfs',
     'overlay',
     'proc',
@@ -44,6 +45,7 @@ class mon::service::disk_all (
   mon::check::i2::disk { 'mon::service::disk_all' :
     service_name        => 'disk all',
 
+    all                 => true,
     cfree               => $cfree,
     wfree               => $wfree,
     inode_cfree         => $inode_cfree,
