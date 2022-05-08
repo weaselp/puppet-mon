@@ -7,7 +7,7 @@ class mon::services (
 
   #mon::icinga2::object::service { 'ping4': }
 
-  include mon::service::i2::disk
+  include mon::service::disk_all
   include mon::service::i2::load
   include mon::service::i2::ping6
   include mon::service::i2::procs
