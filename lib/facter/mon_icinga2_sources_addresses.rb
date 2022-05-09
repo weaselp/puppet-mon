@@ -1,5 +1,7 @@
 # Learn our source IP address for when we contact the icinga2 master host
 Facter.add(:mon_icinga2_sources_addresses) do
+  confine kernel: :linux
+
   setcode do
     require 'json'
     require 'resolv'
