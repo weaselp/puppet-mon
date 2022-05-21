@@ -9,7 +9,7 @@ Facter.add(:mon_icinga2_sources_addresses) do
     if mon_fact
       masters = mon_fact.dig('misc', 'icinga2_masters') or []
       srcs = masters.map { |server| Resolv.getaddresses(server) }.flatten().uniq().map do |addr|
-        iprouteoutput = IO.popen(['ip', '-json', 'route', 'get', addr]).read()
+        iprouteoutput = IO.popen(['ip', '-json', 'route', 'get', addr], :err => "/dev/null" ).read()
         begin
           iprouteparsed = JSON.parse(iprouteoutput)
           iprouteparsed.dig(0, 'prefsrc')
