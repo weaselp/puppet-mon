@@ -20,7 +20,7 @@ Facter.add(:mon_icinga2_sources_addresses) do
           end
         end
       end
-      srcs.uniq()
+      srcs.reject{ |s| s.nil? }.uniq()
     end
   end
 end
