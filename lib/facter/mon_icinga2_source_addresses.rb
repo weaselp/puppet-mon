@@ -1,5 +1,5 @@
 # Learn our source IP address for when we contact the icinga2 master host
-Facter.add(:mon_icinga2_sources_addresses) do
+Facter.add(:mon_icinga2_source_addresses) do
   confine kernel: :linux
 
   setcode do

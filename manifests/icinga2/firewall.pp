@@ -4,7 +4,7 @@ class mon::icinga2::firewall (
   assert_private()
   assert_type(Boolean, $mon::icinga2::is_master)
 
-  $my_addresses = $facts['mon_icinga2_sources_addresses']
+  $my_addresses = $facts['mon_icinga2_source_addresses']
   # Set up firewalling
   case $mon::icinga2::firewall {
     'nft': {
