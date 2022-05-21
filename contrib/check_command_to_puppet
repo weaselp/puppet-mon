@@ -20,6 +20,15 @@ import yaml
 
 import copy
 
+def dig(d, keys, default=None, index=0):
+  res = d.get(keys[index])
+  if res is None:
+    return default
+  if index >= len(keys):
+    return res
+  print(index, len(keys))
+  return dig(res, keys, default, index+1)
+
 # Return the longest prefix of all list elements.
 def find_common_prefix(m):
   # Based on https://stackoverflow.com/a/6718435 - CC BY-SA 3.0 - Ned Batchelder
@@ -39,14 +48,15 @@ def eprint(*args, **kwargs):
 
 class CheckCommand():
   def __init__(self, json_attrs, config):
-    self.name = json_attrs['__name']
+    self.name = json_attrs['name'].replace('-', '_')
     assert(re.match(r'^[a-z0-9_]+$', self.name))
     self.prefixed_name = args.prefix + self.name
     self.prefixed_path = args.prefix.replace('::', '/') + self.name.replace('::', '/')
     self.config = config
     self.config['args'] = self.config.get('args', {})
-    self.config['remote'] = self.config.get('remote', False)
-    self.config['class'] = self.config.get('class', True)
+    self.config['remote'] = self.config.get('remote', dig(json_attrs, ['puppet_meta', 'remote'], False))
+    self.config['class'] = self.config.get('class', dig(json_attrs, ['puppet_meta', 'class'], False))
+    self.json_attrs = json_attrs
 
     self._get_icinga2_check_args(json_attrs['arguments'])
     self._process_icinga2_check_args()
@@ -185,21 +195,32 @@ parser.add_argument('-d', '--define-path', default='check', help='write check ty
 parser.add_argument('-c', '--check-class', default='service', help='write check check class to this dir')
 parser.add_argument('-p', '--prefix', default='i2::', help='prefix for class and type names')
 parser.add_argument('-C', '--config', default='.check_command_to_puppet.yaml', help='config file for check_command_to_puppet')
+parser.add_argument('-N', '--no-config', action='store_true', default=False, help='do not load (or write) a config file')
+parser.add_argument('-Y', '--read-yaml', action='store_true', default=False, help='read yaml from stdin instead of json')
+parser.add_argument('-A', '--all', action='store_true', default=False, help='convert all commands')
 parser.add_argument('command', nargs='*', help='commands to process')
 args = parser.parse_args()
 
-check_commands = json.loads(sys.stdin.read())['results']
+if args.read_yaml:
+  check_commands = yaml.safe_load(sys.stdin.read())
+else: # json is so much faster
+  check_commands = json.loads(sys.stdin.read())
+
+if 'results' in check_commands: check_commands = check_commands['results']
 
 if args.list:
-  names = sorted([c['attrs']['__name'] for c in check_commands])
+  names = sorted([c['attrs']['name'] for c in check_commands])
   for n in names:
     print(n)
   sys.exit()
 
-try:
-  configfile = yaml.safe_load(open(args.config))
-except FileNotFoundError:
-  eprint("Warning: config file not found.")
+if not args.no_config:
+  try:
+    configfile = yaml.safe_load(open(args.config))
+  except FileNotFoundError:
+    eprint("Warning: config file not found.")
+    configfile = {}
+else:
   configfile = {}
 
 commands = args.command
@@ -210,10 +231,12 @@ commands = set(commands)
 old_configfile = copy.deepcopy(configfile)
 
 for c in check_commands:
-  cmd_name = c['attrs']['__name']
-  if cmd_name not in commands: continue
+  if 'attrs' in c:
+    c = c['attrs']
+  cmd_name = c['name']
+  if not args.all and cmd_name not in commands: continue
   configfile[cmd_name] = configfile.get(cmd_name, {})
-  CheckCommand(c['attrs'], configfile[cmd_name]).write_puppet_files()
+  CheckCommand(c, configfile[cmd_name]).write_puppet_files()
 
 new_config = {}
 for c in configfile:
@@ -222,7 +245,7 @@ for c in configfile:
   if new != old:
     new_config[c] = configfile[c]
 
-if len(new_config) > 0:
+if len(new_config) > 0 and not args.no_config:
   with open(args.config+'.new', 'wt') as f:
     yaml.dump(new_config, f, sort_keys=True, indent=2)
   print(f"New config has been written to {args.config}.new")
