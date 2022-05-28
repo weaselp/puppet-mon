@@ -34,6 +34,13 @@
 #   exists.
 # @param monitoring_home
 #   Directory where check scripts are installed to
+#
+# @param checkcommand_classname_prefixes
+#   List of puppet class name prefixes where check commands that we want to
+#   install via mon::install_checkcommand live.
+# @param checkcommand_sources
+#   List of puppet source prefixes where check commands that we want to install
+#   via mon::install_checkcommand live.
 class mon (
   Array[Stdlib::Host, 1, 2]     $icinga2_masters,
   Stdlib::Host                  $icinga2_parent_zone = 'master',
@@ -49,6 +56,9 @@ class mon (
   Hash[String, Hash] $icinga2_checks = {},
   Hash[String, Hash] $icinga2_checkcommands = {},
   Stdlib::AbsolutePath $monitoring_home = '/opt/monitoring',
+
+  Array[String] $checkcommand_classname_prefixes = [],
+  Array[String] $checkcommand_sources = [],
 ) {
   $icinga2_is_master = $trusted['certname'] in $icinga2_masters
   $icinga2_is_primary = $trusted['certname'] == $icinga2_masters[0] # sets up master zone

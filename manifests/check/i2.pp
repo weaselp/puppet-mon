@@ -21,6 +21,10 @@
 #
 # @param validate_vars
 #   Validate the keys of vars against mon::icinga2_checkcommands.
+# @param install_check_command
+#   Force installing (or not installing) the check_command script.  If not
+#   provided, we use the default from the check_command definition in hiera, or
+#   more precisely in mon::icinga2_checkcommands.
 define mon::check::i2 (
   String                    $check_command = if ('/' in $title) { $title.split('/')[0] } else { $title },
   String                    $service_name  = $title.regsubst(/^(.*?\/)?(check_)?/, ''),
@@ -31,12 +35,11 @@ define mon::check::i2 (
   Icinga2::CustomAttributes $vars          = {},
 
   Boolean                   $validate_vars = true,
+  Optional[Boolean]         $install_check_command = undef,
 ) {
   if ! defined(Class['mon']) {
     fail('You must include the mon base class first.')
   }
-
-  $_on_target_from_checkcommand = $mon::icinga2_checkcommands.dig($check_command, 'mon_meta', 'on_target')
 
   if $validate_vars {
     $check_prototype_types = $mon::icinga2_checkcommands.dig($check_command, 'mon_meta', 'types')
@@ -55,8 +58,8 @@ define mon::check::i2 (
     }
   }
 
-  # pick with undef as a valid last element
-  $_on_target = [$on_target, $_on_target_from_checkcommand].reduce |$memo, $value| { [$memo, $value][Integer($memo =~ Undef)] }
+  $_on_target_from_checkcommand = $mon::icinga2_checkcommands.dig($check_command, 'mon_meta', 'on_target')
+  $_on_target = pick($on_target, $_on_target_from_checkcommand, true)
 
   mon::icinga2::object::service { "i2::${title}" :
     check_command => $check_command,
@@ -66,5 +69,13 @@ define mon::check::i2 (
     worker        => $worker,
     host_name     => $host_name,
     vars          => $vars.delete_undef_values(),
+  }
+
+  $_install_check_command_from_checkcommand = $mon::icinga2_checkcommands.dig($check_command, 'mon_meta', 'install_check_command')
+  $_install_check_command = pick($install_check_command, $_install_check_command_from_checkcommand, true)
+  if $_install_check_command {
+    if $_on_target {
+      mon::install_checkcommand { $check_command: }
+    }
   }
 }
