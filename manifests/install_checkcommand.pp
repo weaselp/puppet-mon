@@ -8,18 +8,25 @@
 #
 # @param check_command
 #   Icinga check command for this service
+# @param include_check_class
+#   Attempt to include the check class first, if it exists.
+#   If set to false, will only install the check file, even if a class exists.
 define mon::install_checkcommand (
   Pattern[/\A[a-zA-Z0-9_]+\z/] $check_command = $title,
+  Boolean $include_check_class = true,
 ) {
   if ! defined(Class['mon']) {
     fail('You must include the mon base class first.')
   }
 
-  $potential_class_names = $mon::checkcommand_classname_prefixes.map |$prefix| {
-    "${prefix}::${check_command}"
+  if $include_check_class {
+    $potential_class_names = $mon::checkcommand_classname_prefixes.map |$prefix| {
+      "${prefix}::${check_command}"
+    }
+    $defined_class_names = $potential_class_names.filter |$cn| { defined($cn) }
   }
-  $defined_class_names = $potential_class_names.filter |$cn| { defined($cn) }
-  unless $defined_class_names.empty() {
+
+  if $include_check_class and ! $defined_class_names.empty() {
     include $defined_class_names[0]
   } else {
     $potential_source_names = $mon::checkcommand_sources.map |$prefix| {
