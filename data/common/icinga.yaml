@@ -1,0 +1,4 @@
+mon::icinga2_checkcommands:
+  icinga:
+    mon_meta:
+      types: {}
