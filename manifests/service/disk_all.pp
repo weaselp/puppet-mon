@@ -42,22 +42,22 @@ class mon::service::disk_all (
   $ignore_eregi_path   = pick($facts.dig('mon', 'misc', 'disk_all', 'ignore', 'eregi_path'), [])
   $partitions_excluded = pick($facts.dig('mon', 'misc', 'disk_all', 'ignore', 'partitions'), [])
 
-  mon::check::i2::disk { 'mon::service::disk_all' :
-    service_name        => 'disk all',
+  mon::check::i2       { 'disk/disk all' :
+    vars => {
+      disk_all                 => true,
+      disk_cfree               => $cfree,
+      disk_wfree               => $wfree,
+      disk_inode_cfree         => $inode_cfree,
+      disk_inode_wfree         => $inode_wfree,
 
-    all                 => true,
-    cfree               => $cfree,
-    wfree               => $wfree,
-    inode_cfree         => $inode_cfree,
-    inode_wfree         => $inode_wfree,
+      disk_errors_only         => true,
+      disk_exact_match         => true,
+      disk_units               => $units,
 
-    errors_only         => true,
-    exact_match         => true,
-    units               => $units,
-
-    exclude_type        => ($exclude_type + $exclude_types_base).unique(),
-    ignore_ereg_path    => $ignore_ereg_path,
-    ignore_eregi_path   => $ignore_eregi_path,
-    partitions_excluded => $partitions_excluded,
+      disk_exclude_type        => ($exclude_type + $exclude_types_base).unique(),
+      disk_ignore_ereg_path    => $ignore_ereg_path,
+      disk_ignore_eregi_path   => $ignore_eregi_path,
+      disk_partitions_excluded => $partitions_excluded,
+    }
   }
 }
