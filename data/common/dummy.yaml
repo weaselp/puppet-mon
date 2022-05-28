@@ -1,0 +1,7 @@
+mon::icinga2_checkcommands:
+  dummy:
+    mon_meta:
+      on_target: false
+      types:
+        state: Optional[Integer[0,3]]
+        text: Optional[String]
