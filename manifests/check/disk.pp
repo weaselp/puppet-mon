@@ -71,18 +71,20 @@ define mon::check::disk (
     }
   }
 
-  mon::check::i2::disk { "mon::check::disk/${title}" :
+  mon::check::i2 { "disk/${title}" :
     service_name => $service_name,
     display_name => $display_name,
-    cfree        => $cfree,
-    ereg_path    => $ereg_path,
-    eregi_path   => $eregi_path,
-    errors_only  => true,
-    exact_match  => true,
-    inode_cfree  => $inode_cfree,
-    inode_wfree  => $inode_wfree,
-    partitions   => $partitions,
-    units        => $units,
-    wfree        => $wfree,
+    vars         => {
+      cfree       => $cfree,
+      ereg_path   => $ereg_path,
+      eregi_path  => $eregi_path,
+      errors_only => true,
+      exact_match => true,
+      inode_cfree => $inode_cfree,
+      inode_wfree => $inode_wfree,
+      partitions  => $partitions,
+      units       => $units,
+      wfree       => $wfree,
+    }
   }
 }
