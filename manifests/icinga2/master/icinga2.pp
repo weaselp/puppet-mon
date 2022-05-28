@@ -1,14 +1,15 @@
 # Configure icinga2 server
-#
 class mon::icinga2::master::icinga2 (
 ) {
   assert_private()
-  assert_type(Boolean, $mon::icinga2::is_master)
+  if ! defined(Class['mon']) {
+    fail('You must include the mon base class first.')
+  }
 
   class { 'icinga2':
     constants => {
       'ZoneName'   => 'master',
-      'TicketSalt' => $mon::icinga2::ssl_ticket_salt,
+      'TicketSalt' => $mon::icinga2_ssl_ticket_salt,
     },
   }
   include icinga2::pki::ca

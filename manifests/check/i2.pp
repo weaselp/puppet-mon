@@ -20,7 +20,7 @@
 #   Variables (and their values) to set for this object
 #
 # @param validate_vars
-#   Validate the keys of vars against mon::icinga2::checkcommands.
+#   Validate the keys of vars against mon::icinga2_checkcommands.
 define mon::check::i2 (
   String                    $check_command = if ('/' in $title) { $title.split('/')[0] } else { $title },
   String                    $service_name  = $title.regsubst(/^(.*?\/)?(check_)?/, ''),
@@ -32,14 +32,16 @@ define mon::check::i2 (
 
   Boolean                   $validate_vars = true,
 ) {
-  include mon::icinga2
+  if ! defined(Class['mon']) {
+    fail('You must include the mon base class first.')
+  }
 
-  $_on_target_from_checkcommand = $mon::icinga2::checkcommands.dig($check_command, 'mon_meta', 'on_target')
+  $_on_target_from_checkcommand = $mon::icinga2_checkcommands.dig($check_command, 'mon_meta', 'on_target')
 
   if $validate_vars {
-    $check_prototype_types = $mon::icinga2::checkcommands.dig($check_command, 'mon_meta', 'types')
+    $check_prototype_types = $mon::icinga2_checkcommands.dig($check_command, 'mon_meta', 'types')
     if $check_prototype_types =~ Undef {
-      fail("Did not find check_command ${check_command} or types for it in mon::icinga2::checkcommands.")
+      fail("Did not find check_command ${check_command} or types for it in mon::icinga2_checkcommands.")
     }
 
     $check_prototype_types.each |$param_name, $param_type| {

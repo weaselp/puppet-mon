@@ -2,9 +2,11 @@
 class mon::icinga2::hierarchy (
 ) {
   assert_private()
-  assert_type(Boolean, $mon::icinga2::is_master)
+  if ! defined(Class['mon']) {
+    fail('You must include the mon base class first.')
+  }
 
-  if $mon::icinga2::is_master {
+  if $mon::icinga2_is_master {
     $log_duration = undef
     $my_zone = 'master'
   } else {
@@ -18,7 +20,7 @@ class mon::icinga2::hierarchy (
   # Everybody should know about themselves
   Icinga2::Object::Endpoint <<| title == $trusted['certname'] |>> # do not overwrite values here, as it will change the export too!
   ## Nodes need to know about their parent zone.  On masters, this includes the other master.
-  Icinga2::Object::Endpoint <<| title != $trusted['certname'] and tag == "mon::icinga2::from-${mon::icinga2::parent_zone}" |>>
+  Icinga2::Object::Endpoint <<| title != $trusted['certname'] and tag == "mon::icinga2::from-${mon::icinga2_parent_zone}" |>>
   ## Nodes need to know about their children, but don't include other masters yet again
   Icinga2::Object::Endpoint <<| title != $trusted['certname'] and tag == "mon::icinga2::to-${my_zone}" and tag != 'mon::icinga2::from-master' |>> { host => undef, }
 
@@ -28,7 +30,7 @@ class mon::icinga2::hierarchy (
   # And all the global zones
   Icinga2::Object::Zone <<| global == true |>>
   # And their parent zone
-  Icinga2::Object::Zone <<| tag == "mon::icinga2::from-${mon::icinga2::parent_zone}" |>>
+  Icinga2::Object::Zone <<| tag == "mon::icinga2::from-${mon::icinga2_parent_zone}" |>>
   # And their child zones
   Icinga2::Object::Zone <<| tag == "mon::icinga2::to-${my_zone}" |>>
 
@@ -36,7 +38,7 @@ class mon::icinga2::hierarchy (
   ## Export hierarchy objects
   ########
   $export_tags = [
-    "mon::icinga2::to-${mon::icinga2::parent_zone}",
+    "mon::icinga2::to-${mon::icinga2_parent_zone}",
     "mon::icinga2::from-${my_zone}",
   ]
 
@@ -46,16 +48,16 @@ class mon::icinga2::hierarchy (
     log_duration => $log_duration,
   }
 
-  if ! $mon::icinga2::is_master {
+  if ! $mon::icinga2_is_master {
     @@icinga2::object::zone { $my_zone:
       tag       => $export_tags,
       endpoints => [ $trusted['certname'] ],
-      parent    => $mon::icinga2::parent_zone,
+      parent    => $mon::icinga2_parent_zone,
     }
-  } elsif $mon::icinga2::is_primary {
+  } elsif $mon::icinga2_is_primary {
     @@icinga2::object::zone { $my_zone:
       tag       => $export_tags,
-      endpoints => $mon::icinga2::icinga2_masters,
+      endpoints => $mon::icinga2_masters,
     }
 
     @@icinga2::object::zone { 'global-templates':

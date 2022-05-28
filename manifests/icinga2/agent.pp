@@ -3,7 +3,9 @@
 class mon::icinga2::agent (
 ) {
   assert_private()
-  assert_type(Boolean, $mon::icinga2::is_master)
+  if ! defined(Class['mon']) {
+    fail('You must include the mon base class first.')
+  }
 
   class { 'icinga2':
     confd    => false,
@@ -13,9 +15,9 @@ class mon::icinga2::agent (
     accept_config   => true,
     accept_commands => true,
     pki             => 'icinga2',
-    ca_host         => $mon::icinga2::icinga2_masters[0],
-    ticket_salt     => $mon::icinga2::ssl_ticket_salt,
-    fingerprint     => $mon::icinga2::icinga_ca_host_fingerprint,
+    ca_host         => $mon::icinga2_masters[0],
+    ticket_salt     => $mon::icinga2_ssl_ticket_salt,
+    fingerprint     => $mon::icinga2_icinga_ca_host_fingerprint,
     endpoints       => {},
     zones           => {},
   }

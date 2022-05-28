@@ -7,6 +7,9 @@ class mon::icinga2::master::icingaweb2 (
   String $icingaweb_api_password,
 ) {
   assert_private()
+  if ! defined(Class['mon']) {
+    fail('You must include the mon base class first.')
+  }
 
   $ido_db_name = 'icinga2'
   $ido_db_user = 'icinga2'
@@ -50,7 +53,7 @@ class mon::icinga2::master::icingaweb2 (
   icingaweb2::config::authmethod { 'external':
     backend =>  'external',
   }
-  ensure_resources( 'icingaweb2::config::role', $mon::icinga2::icingaweb_roles)
+  ensure_resources( 'icingaweb2::config::role', $mon::icinga2_icingaweb_roles)
   class {'icingaweb2::module::monitoring':
     ido_host          => 'localhost',
     ido_type          => 'pgsql',
