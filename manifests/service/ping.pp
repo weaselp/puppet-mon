@@ -46,15 +46,16 @@ class mon::service::ping (
   }
 
   $my_addresses.each |$address| {
-    mon::check::i2::ping { "mon::service::ping/${address}":
-      service_name => "ping ${address}",
-      address      => $address,
-      cpl          => $cpl,
-      crta         => $crta,
-      packets      => $packets,
-      timeout      => $timeout,
-      wpl          => $wpl,
-      wrta         => $wrta,
+    mon::check::i2 { "ping/ping ${address}":
+      vars => {
+        ping_address => $address,
+        ping_cpl     => $cpl,
+        ping_crta    => $crta,
+        ping_packets => $packets,
+        ping_timeout => $timeout,
+        ping_wpl     => $wpl,
+        ping_wrta    => $wrta,
+      }
     }
   }
 }
