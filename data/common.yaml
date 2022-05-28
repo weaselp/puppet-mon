@@ -1,0 +1,4 @@
+lookup_options:
+  mon::icinga2_checkcommands:
+    merge:
+      strategy: deep

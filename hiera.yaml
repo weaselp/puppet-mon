@@ -6,3 +6,5 @@ defaults:
 hierarchy:
   - name: "More common options"
     glob: "common/*.yaml"
+  - name: "top-level common config"
+    path: "common.yaml"
