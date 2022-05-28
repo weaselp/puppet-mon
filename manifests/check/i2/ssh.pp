@@ -26,7 +26,7 @@ define mon::check::i2::ssh (
 ) {
   mon::icinga2::object::service { "i2::ssh::${title}" :
     check_command => 'ssh',
-    local         => false,
+    on_target     => false,
     service_name  => $service_name,
     display_name  => $display_name,
     vars          => {

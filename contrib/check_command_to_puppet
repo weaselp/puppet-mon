@@ -54,7 +54,7 @@ class CheckCommand():
     self.prefixed_path = args.prefix.replace('::', '/') + self.name.replace('::', '/')
     self.config = config
     self.config['args'] = self.config.get('args', {})
-    self.config['remote'] = self.config.get('remote', dig(json_attrs, ['puppet_meta', 'remote'], False))
+    self.config['on_target'] = self.config.get('on_target', dig(json_attrs, ['puppet_meta', 'on_target'], False))
     self.config['class'] = self.config.get('class', dig(json_attrs, ['puppet_meta', 'class'], False))
     self.json_attrs = json_attrs
 
@@ -162,8 +162,8 @@ class CheckCommand():
 
     if puppet_type == 'define':
         pf(fh, f"    check_command => '{self.name}',")
-        if self.config['remote']:
-            pf(fh,  '    local         => false,')
+        if self.config['on_target']:
+            pf(fh,  '    on_target     => false,')
         for argname in check_args_keys:
             if not self.check_args[argname]['var']:
                 pf(fh,  '    %-13s => $%s,'%(self.check_args[argname]['puppet_name'], self.check_args[argname]['puppet_name']))

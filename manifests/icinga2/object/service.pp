@@ -2,7 +2,7 @@
 # @param service_name  Name for this service
 # @param display_name  A short description for this service
 # @param check_command Icinga check command for this service
-# @param local         Run the service check locally on the host
+# @param on_target     Run the service check locally on the target host
 # @param worker        Endpoint to run this service's check from, if not from the host itself
 # @param host_name     Icinga host that this service belongs to
 # @param vars          Variables (and their values) to set for this object
@@ -10,8 +10,8 @@ define mon::icinga2::object::service (
   String                              $check_command = $title,
   String                              $service_name  = $title,
   Optional[String]                    $display_name  = undef,
-  Boolean                             $local         = true,
-  Optional[Stdlib::Host]              $worker        = if $local { $trusted['certname'] } else { undef },
+  Boolean                             $on_target     = true,
+  Optional[Stdlib::Host]              $worker        = if $on_target { $trusted['certname'] } else { undef },
   Stdlib::Host                        $host_name     = $trusted['certname'],
   Optional[Icinga2::CustomAttributes] $vars          = undef,
 ) {

@@ -17,7 +17,7 @@ procs:
     procs_vsz: null
     procs_warning: null
   class: true
-  remote: false
+  on_target: true
 ping6:
   args:
     ping_address: Optional[Stdlib::IP::Address::V6::Nosubnet]
@@ -33,7 +33,7 @@ ping6:
     ping_wpl: Percentage of packet loss to trigger an alarm state
     ping_wrta: round trip average travel time (ms) which triggers a WARNING state
   class: true
-  remote: true
+  on_target: false
 ping:
   args:
     ping_address: Optional[Stdlib::IP::Address::Nosubnet]
@@ -49,7 +49,7 @@ ping:
     ping_wpl: Percentage of packet loss to trigger an alarm state
     ping_wrta: round trip average travel time (ms) which triggers a WARNING state
   class: true
-  remote: true
+  on_target: false
 ssh:
   args:
     ssh_address: Optional[Stdlib::Host]
@@ -58,7 +58,7 @@ ssh:
     ssh_port: Optional[Stdlib::Port]
     ssh_timeout: Optional[Integer]
   class: true
-  remote: true
+  on_target: false
 disk:
   args:
     disk_all: Optional[Boolean]
@@ -87,7 +87,7 @@ disk:
     disk_units: "Optional[Enum['bytes', 'kB', 'MB', 'GB', 'TB']]"
     disk_wfree: 'Optional[Variant[Integer,Pattern[/\A[0-9]+%\z/]]]'
   class: true
-  remote: false
+  on_target: true
   drop_keys:
     - disk_partition
     - disk_partition_excluded
@@ -101,7 +101,7 @@ load:
     load_wload15: Optional[Integer]
     load_wload5: Optional[Integer]
   class: true
-  remote: false
+  on_target: true
 swap:
   args:
     swap_allswaps: Optional[Boolean]
@@ -110,10 +110,10 @@ swap:
   extra_args:
     swap_cfree: Optional[Integer]
     swap_wfree: Optional[Integer]
-  remote: false
+  on_target: true
 users:
   args:
     users_cgreater: Optional[Integer]
     users_wgreater: Optional[Integer]
   class: true
-  remote: false
+  on_target: true
