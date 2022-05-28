@@ -23,6 +23,7 @@
 #
 # @param checkcommands
 #  Data to create a set of icinga2::object::checkcommand instances iff we are the primary master.
+#  For each check, the mon_meta hash key is removed, if it exists.
 # @param checks
 #  List of checks to instantiate on this system.  Key from check class to a hash
 #  of check name and parameters.
@@ -84,7 +85,11 @@ class mon::icinga2 (
   }
 
   if $is_primary {
-    create_resources(icinga2::object::checkcommand, $checkcommands)
+    $checkcommands.each |$name, $data| {
+      icinga2::object::checkcommand{ $name :
+        * => $data.filter |$key, $val| { $key != 'mon_meta' }
+      }
+    }
   }
 
   include mon::services
