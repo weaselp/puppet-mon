@@ -18,6 +18,7 @@
 #   Icinga host that this service belongs to
 # @param vars
 #   Variables (and their values) to set for this object
+#   (Default) values may be provided in hiera under mon::check::i2::<title>::vars.
 #
 # @param validate_vars
 #   Validate the keys of vars against mon::icinga2_checkcommands.
@@ -32,7 +33,14 @@ define mon::check::i2 (
   Optional[Boolean]         $on_target     = undef,
   Optional[Stdlib::Host]    $worker        = undef,
   Optional[Stdlib::Host]    $host_name     = undef,
-  Icinga2::CustomAttributes $vars          = {},
+  Icinga2::CustomAttributes $vars          = lookup(
+    "mon::check::i2::${title}::vars",
+    Icinga2::CustomAttributes,
+    {
+      'strategy'        => 'deep',
+      'knockout_prefix' => '--',
+    },
+    {} ),
 
   Boolean                   $validate_vars = true,
   Optional[Boolean]         $install_check_command = undef,
