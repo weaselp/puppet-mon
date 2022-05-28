@@ -1,0 +1,6 @@
+mon::icinga2_checkcommands:
+  swap:
+    mon_meta:
+      types:
+        swap_allswaps: Optional[Boolean]
+        swap_noswap: Optional[Enum['ok', 'warning', 'critical', 'unknown']]

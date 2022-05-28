@@ -1,0 +1,19 @@
+mon::icinga2_checkcommands:
+  procs:
+    mon_meta:
+      types:
+        procs_argument: Optional[String]
+        procs_argument_regex: Optional[String]
+        procs_command: Optional[String]
+        procs_critical: Any # XXX?
+        procs_metric: Any # XXX?
+        procs_nokthreads: Optional[Boolean]
+        procs_pcpu: Any # XXX?
+        procs_ppid: Optional[Integer]
+        procs_rss: Any # XXX?
+        procs_state: Any # XXX?
+        procs_timeout: Any # XXX?
+        procs_traditional: Optional[Boolean]
+        procs_user: Any # XXX?
+        procs_vsz: Any # XXX?
+        procs_warning: Any # XXX?

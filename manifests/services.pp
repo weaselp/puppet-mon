@@ -8,9 +8,9 @@ class mon::services (
   include mon::service::disk_all
   include mon::service::ping
 
-  include mon::service::i2::load
-  include mon::service::i2::procs
-  include mon::service::i2::ssh
-  include mon::service::i2::swap
-  include mon::service::i2::users
+  mon::check::i2 { 'load': }
+  mon::check::i2 { 'procs': }
+  mon::check::i2 { 'ssh': }
+  mon::check::i2 { 'swap': }
+  mon::check::i2 { 'users': }
 }

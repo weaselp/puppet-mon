@@ -1,7 +1,6 @@
 mon::icinga2_checkcommands:
   disk:
     mon_meta:
-      on_target: true
       types:
         disk_all: Optional[Boolean]
         disk_cfree: 'Optional[Variant[Integer,Pattern[/\A[0-9]+%\z/]]]'
