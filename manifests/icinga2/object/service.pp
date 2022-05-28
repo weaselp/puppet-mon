@@ -6,6 +6,8 @@
 # @param worker        Endpoint to run this service's check from, if not from the host itself
 # @param host_name     Icinga host that this service belongs to
 # @param vars          Variables (and their values) to set for this object
+# @param check_interval  cf. icinga2::object::service
+# @param retry_interval  cf. icinga2::object::service
 define mon::icinga2::object::service (
   String                              $check_command = $title,
   String                              $service_name  = $title,
@@ -14,6 +16,9 @@ define mon::icinga2::object::service (
   Optional[Stdlib::Host]              $worker        = if $on_target { $trusted['certname'] } else { undef },
   Stdlib::Host                        $host_name     = $trusted['certname'],
   Optional[Icinga2::CustomAttributes] $vars          = undef,
+
+  Optional[Icinga2::Interval]         $check_interval = undef,
+  Optional[Icinga2::Interval]         $retry_interval = undef,
 ) {
   @@icinga2::object::service { "${host_name}::${title}":
     service_name     => $service_name,
@@ -24,5 +29,7 @@ define mon::icinga2::object::service (
     vars             => $vars,
     target           => "/etc/icinga2/zones.d/master/${host_name}.conf",
     require          => Icinga2::Object::Host[$host_name],
+    check_interval   => $check_interval,
+    retry_interval   => $retry_interval,
   }
 }

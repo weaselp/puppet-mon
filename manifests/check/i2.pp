@@ -29,6 +29,9 @@
 # @param vars_key_prefix
 #   Add this prefix to all keys in the vars hash.  Defaults to the data in hiera, or
 #   check_command followed by an undescore.
+#
+# @param check_interval  cf. icinga2::object::service
+# @param retry_interval  cf. icinga2::object::service
 define mon::check::i2 (
   String                    $check_command = if ('/' in $title) { $title.split('/')[0] } else { $title },
   String                    $service_name  = $title.regsubst(/^(.*?\/)?(check_)?/, ''),
@@ -48,6 +51,9 @@ define mon::check::i2 (
 
   Boolean                   $validate_vars = true,
   Optional[Boolean]         $install_check_command = undef,
+
+  Optional[Icinga2::Interval]         $check_interval = undef,
+  Optional[Icinga2::Interval]         $retry_interval = undef,
 ) {
   if ! defined(Class['mon']) {
     fail('You must include the mon base class first.')
@@ -84,13 +90,15 @@ define mon::check::i2 (
   })
 
   mon::icinga2::object::service { "i2::${title}" :
-    check_command => $check_command,
-    service_name  => $service_name,
-    display_name  => $display_name,
-    on_target     => $_on_target,
-    worker        => $worker,
-    host_name     => $host_name,
-    vars          => $_vars,
+    check_command  => $check_command,
+    service_name   => $service_name,
+    display_name   => $display_name,
+    on_target      => $_on_target,
+    worker         => $worker,
+    host_name      => $host_name,
+    vars           => $_vars,
+    check_interval => $check_interval,
+    retry_interval => $retry_interval,
   }
 
   $_install_check_command_from_checkcommand = $mon::icinga2_checkcommands.dig($check_command, 'mon_meta', 'install_check_command')
