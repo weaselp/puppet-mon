@@ -75,16 +75,16 @@ define mon::check::disk (
     service_name => $service_name,
     display_name => $display_name,
     vars         => {
-      disk_cfree       => $cfree,
-      disk_ereg_path   => $ereg_path,
-      disk_eregi_path  => $eregi_path,
-      disk_errors_only => true,
-      disk_exact_match => true,
-      disk_inode_cfree => $inode_cfree,
-      disk_inode_wfree => $inode_wfree,
-      disk_partitions  => $partitions,
-      disk_units       => $units,
-      disk_wfree       => $wfree,
+      cfree       => $cfree,
+      ereg_path   => $ereg_path,
+      eregi_path  => $eregi_path,
+      errors_only => true,
+      exact_match => true,
+      inode_cfree => $inode_cfree,
+      inode_wfree => $inode_wfree,
+      partitions  => $partitions,
+      units       => $units,
+      wfree       => $wfree,
     }
   }
 }

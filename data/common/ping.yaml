@@ -3,10 +3,10 @@ mon::icinga2_checkcommands:
     mon_meta:
       on_target: false
       types:
-        ping_address: Optional[Stdlib::IP::Address::Nosubnet]
-        ping_cpl: Optional[Integer[0,100]]
-        ping_crta: Optional[Integer]
-        ping_packets: Optional[Integer]
-        ping_timeout: Optional[Integer]
-        ping_wpl: Optional[Integer[0,100]]
-        ping_wrta: Optional[Integer]
+        address: Optional[Stdlib::IP::Address::Nosubnet]
+        cpl: Optional[Integer[0,100]]
+        crta: Optional[Integer]
+        packets: Optional[Integer]
+        timeout: Optional[Integer]
+        wpl: Optional[Integer[0,100]]
+        wrta: Optional[Integer]

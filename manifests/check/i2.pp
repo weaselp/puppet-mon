@@ -26,6 +26,9 @@
 #   Force installing (or not installing) the check_command script.  If not
 #   provided, we use the default from the check_command definition in hiera, or
 #   more precisely in mon::icinga2_checkcommands.
+# @param vars_key_prefix
+#   Add this prefix to all keys in the vars hash.  Defaults to the data in hiera, or
+#   check_command followed by an undescore.
 define mon::check::i2 (
   String                    $check_command = if ('/' in $title) { $title.split('/')[0] } else { $title },
   String                    $service_name  = $title.regsubst(/^(.*?\/)?(check_)?/, ''),
@@ -41,6 +44,7 @@ define mon::check::i2 (
       'knockout_prefix' => '--',
     },
     {} ),
+  Optional[String]          $vars_key_prefix = undef,
 
   Boolean                   $validate_vars = true,
   Optional[Boolean]         $install_check_command = undef,
@@ -69,6 +73,16 @@ define mon::check::i2 (
   $_on_target_from_checkcommand = $mon::icinga2_checkcommands.dig($check_command, 'mon_meta', 'on_target')
   $_on_target = pick($on_target, $_on_target_from_checkcommand, true)
 
+  # the reduce in the second line is like pick, but also accepts empty strings
+  $_vars_key_prefix_from_checkcommand = $mon::icinga2_checkcommands.dig($check_command, 'mon_meta', 'vars_key_prefix')
+  $_vars_key_prefix = [$vars_key_prefix, $_vars_key_prefix_from_checkcommand, "${check_command}_"].reduce |$memo, $value| {
+    [$memo, $value][Integer($memo =~ Undef)]
+  }
+
+  $_vars = Hash($vars.delete_undef_values().map |$key, $value| {
+    [ "${_vars_key_prefix}${key}", $value ]
+  })
+
   mon::icinga2::object::service { "i2::${title}" :
     check_command => $check_command,
     service_name  => $service_name,
@@ -76,7 +90,7 @@ define mon::check::i2 (
     on_target     => $_on_target,
     worker        => $worker,
     host_name     => $host_name,
-    vars          => $vars.delete_undef_values(),
+    vars          => $_vars,
   }
 
   $_install_check_command_from_checkcommand = $mon::icinga2_checkcommands.dig($check_command, 'mon_meta', 'install_check_command')

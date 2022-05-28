@@ -2,10 +2,10 @@ mon::icinga2_checkcommands:
   load:
     mon_meta:
       types:
-        load_cload1: Optional[Integer]
-        load_cload15: Optional[Integer]
-        load_cload5: Optional[Integer]
-        load_percpu: Optional[Boolean]
-        load_wload1: Optional[Integer]
-        load_wload15: Optional[Integer]
-        load_wload5: Optional[Integer]
+        cload1: Optional[Integer]
+        cload15: Optional[Integer]
+        cload5: Optional[Integer]
+        percpu: Optional[Boolean]
+        wload1: Optional[Integer]
+        wload15: Optional[Integer]
+        wload5: Optional[Integer]

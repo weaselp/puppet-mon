@@ -3,8 +3,8 @@ mon::icinga2_checkcommands:
     mon_meta:
       on_target: false
       types:
-        ssh_address: Optional[Stdlib::Host]
-        ssh_ipv4: Optional[Boolean]
-        ssh_ipv6: Optional[Boolean]
-        ssh_port: Optional[Stdlib::Port]
-        ssh_timeout: Optional[Integer]
+        address: Optional[Stdlib::Host]
+        ipv4: Optional[Boolean]
+        ipv6: Optional[Boolean]
+        port: Optional[Stdlib::Port]
+        timeout: Optional[Integer]

@@ -2,5 +2,5 @@ mon::icinga2_checkcommands:
   users:
     mon_meta:
       types:
-        users_cgreater: Optional[Integer]
-        users_wgreater: Optional[Integer]
+        cgreater: Optional[Integer]
+        wgreater: Optional[Integer]

@@ -2,28 +2,28 @@ mon::icinga2_checkcommands:
   disk:
     mon_meta:
       types:
-        disk_all: Optional[Boolean]
-        disk_cfree: 'Optional[Variant[Integer,Pattern[/\A[0-9]+%\z/]]]'
-        disk_clear: Optional[Boolean]
-        disk_ereg_path: Optional[Variant[String,Array[String]]]
-        disk_eregi_path: Optional[Variant[String,Array[String]]]
-        disk_errors_only: Optional[Boolean]
-        disk_exact_match: Optional[Boolean]
-        disk_exclude_type: Optional[Variant[String,Array[String]]]
-        disk_group: Any # XXX?
-        disk_ignore_ereg_path: Optional[Variant[String,Array[String]]]
-        disk_ignore_eregi_path: Optional[Variant[String,Array[String]]]
-        disk_ignore_reserved: Optional[Boolean]
-        disk_include_type: Optional[Variant[String,Array[String]]]
-        disk_inode_cfree: Optional[Integer[0,100]]
-        disk_inode_wfree: Optional[Integer[0,100]]
-        disk_kilobytes: Optional[Boolean]
-        disk_local: Optional[Boolean]
-        disk_megabytes: Optional[Boolean]
-        disk_mountpoint: Optional[Boolean]
-        disk_partitions: Optional[Variant[Stdlib::Absolutepath,Array[Stdlib::Absolutepath]]]
-        disk_partitions_excluded: Optional[Variant[Stdlib::Absolutepath,Array[Stdlib::Absolutepath]]]
-        disk_stat_remote_fs: Optional[Boolean]
-        disk_timeout: Any # XXX?
-        disk_units: "Optional[Enum['bytes', 'kB', 'MB', 'GB', 'TB']]"
-        disk_wfree: 'Optional[Variant[Integer,Pattern[/\A[0-9]+%\z/]]]'
+        all: Optional[Boolean]
+        cfree: 'Optional[Variant[Integer,Pattern[/\A[0-9]+%\z/]]]'
+        clear: Optional[Boolean]
+        ereg_path: Optional[Variant[String,Array[String]]]
+        eregi_path: Optional[Variant[String,Array[String]]]
+        errors_only: Optional[Boolean]
+        exact_match: Optional[Boolean]
+        exclude_type: Optional[Variant[String,Array[String]]]
+        group: Any # XXX?
+        ignore_ereg_path: Optional[Variant[String,Array[String]]]
+        ignore_eregi_path: Optional[Variant[String,Array[String]]]
+        ignore_reserved: Optional[Boolean]
+        include_type: Optional[Variant[String,Array[String]]]
+        inode_cfree: Optional[Integer[0,100]]
+        inode_wfree: Optional[Integer[0,100]]
+        kilobytes: Optional[Boolean]
+        local: Optional[Boolean]
+        megabytes: Optional[Boolean]
+        mountpoint: Optional[Boolean]
+        partitions: Optional[Variant[Stdlib::Absolutepath,Array[Stdlib::Absolutepath]]]
+        partitions_excluded: Optional[Variant[Stdlib::Absolutepath,Array[Stdlib::Absolutepath]]]
+        stat_remote_fs: Optional[Boolean]
+        timeout: Any # XXX?
+        units: "Optional[Enum['bytes', 'kB', 'MB', 'GB', 'TB']]"
+        wfree: 'Optional[Variant[Integer,Pattern[/\A[0-9]+%\z/]]]'
