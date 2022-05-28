@@ -86,14 +86,18 @@ class mon (
 
   if $icinga2_is_primary {
     $icinga2_checkcommands.each |$check_name, $data| {
-      icinga2::object::checkcommand{
-        $check_name :
-          * => $data.filter |$key, $val| { $key != 'mon_meta' },
-          ;
-        default:
-          command => ["${monitoring_home}/bin/${check_name}"],
-          target  => '/etc/icinga2/zones.d/global-templates/checkcommands.conf',
-          ;
+      $filtered_data = $data.filter |$key, $val| { $key != 'mon_meta' }
+
+      unless $filtered_data.empty() {
+        icinga2::object::checkcommand{
+          $check_name :
+            * => $data.filter |$key, $val| { $key != 'mon_meta' },
+            ;
+          default:
+            command => ["${monitoring_home}/bin/${check_name}"],
+            target  => '/etc/icinga2/zones.d/global-templates/checkcommands.conf',
+            ;
+        }
       }
     }
   }
