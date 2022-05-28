@@ -2,7 +2,7 @@
 # @param service_name  Name for this service
 # @param display_name  A short description for this service
 # @param check_command Icinga check command for this service
-# @param on_target     Run the service check locally on the target host
+# @param on_target     Run the service check locally on the target host that is being checked
 # @param worker        Endpoint to run this service's check from, if not from the host itself
 # @param host_name     Icinga host that this service belongs to
 # @param vars          Variables (and their values) to set for this object
