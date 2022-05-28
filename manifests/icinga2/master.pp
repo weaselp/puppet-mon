@@ -20,6 +20,7 @@ class mon::icinga2::master (
 
   file { [
     '/etc/icinga2/zones.d/master',
+    '/etc/icinga2/zones.d/global-templates',
     ]:
     ensure => directory,
     owner  => 'root',

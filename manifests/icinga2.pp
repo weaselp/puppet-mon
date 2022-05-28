@@ -86,8 +86,13 @@ class mon::icinga2 (
 
   if $is_primary {
     $checkcommands.each |$name, $data| {
-      icinga2::object::checkcommand{ $name :
-        * => $data.filter |$key, $val| { $key != 'mon_meta' }
+      icinga2::object::checkcommand{
+        $name :
+          * => $data.filter |$key, $val| { $key != 'mon_meta' },
+          ;
+        default:
+          target => '/etc/icinga2/zones.d/global-templates/checkcommands.conf',
+          ;
       }
     }
   }
