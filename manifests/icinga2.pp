@@ -27,6 +27,8 @@
 # @param checks
 #  List of checks to instantiate on this system.  Key from check class to a hash
 #  of check name and parameters.
+# @param monitoring_home
+#  Directory where check scripts are installed to
 class mon::icinga2 (
   Array[Stdlib::Host, 1, 2]     $icinga2_masters,
   Stdlib::Host                  $parent_zone = 'master',
@@ -40,6 +42,7 @@ class mon::icinga2 (
 
   Hash[String, Hash] $checks = {},
   Hash[String, Hash] $checkcommands = {},
+  Stdlib::AbsolutePath $monitoring_home = '/opt/monitoring',
 ) {
   $is_master = $trusted['certname'] in $icinga2_masters
   $is_primary = $trusted['certname'] == $icinga2_masters[0] # sets up master zone
@@ -62,6 +65,8 @@ class mon::icinga2 (
   file { [
     '/etc/icinga2/conf.d',
     '/etc/icinga2/zones.d',
+    $monitoring_home,
+    "${monitoring_home}/bin"
     ]:
     ensure  => directory,
     force   => true,
@@ -85,13 +90,14 @@ class mon::icinga2 (
   }
 
   if $is_primary {
-    $checkcommands.each |$name, $data| {
+    $checkcommands.each |$check_name, $data| {
       icinga2::object::checkcommand{
-        $name :
+        $check_name :
           * => $data.filter |$key, $val| { $key != 'mon_meta' },
           ;
         default:
-          target => '/etc/icinga2/zones.d/global-templates/checkcommands.conf',
+          command => ["${monitoring_home}/bin/${check_name}"],
+          target  => '/etc/icinga2/zones.d/global-templates/checkcommands.conf',
           ;
       }
     }
