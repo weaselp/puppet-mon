@@ -21,6 +21,8 @@
 #  Cf. icingaweb2::config::role
 #  Only needed on the master
 #
+# @param checkcommands
+#  Data to create a set of icinga2::object::checkcommand instances iff we are the primary master.
 # @param checks
 #  List of checks to instantiate on this system.  Key from check class to a hash
 #  of check name and parameters.
@@ -35,7 +37,8 @@ class mon::icinga2 (
   Optional[String] $icingaweb_api_password = undef,
   Hash[String, Hash[String,String]] $icingaweb_roles = {},
 
-  Hash[String, Hash] $checks = {}
+  Hash[String, Hash] $checks = {},
+  Hash[String, Hash] $checkcommands = {},
 ) {
   $is_master = $trusted['certname'] in $icinga2_masters
   $is_primary = $trusted['certname'] == $icinga2_masters[0] # sets up master zone
@@ -78,6 +81,10 @@ class mon::icinga2 (
     }
   }
   class{ 'mon::icinga2::hierarchy':
+  }
+
+  if $is_primary {
+    create_resources(icinga2::object::checkcommand, $checkcommands)
   }
 
   include mon::services
