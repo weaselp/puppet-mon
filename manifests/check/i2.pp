@@ -72,7 +72,9 @@ define mon::check::i2 (
   }
 
   $_install_check_command_from_checkcommand = $mon::icinga2_checkcommands.dig($check_command, 'mon_meta', 'install_check_command')
-  $_install_check_command = pick($install_check_command, $_install_check_command_from_checkcommand, true)
+  $_install_check_command_default = ($check_command in $mon::icinga2_checkcommands) and
+                                    ! ($mon::icinga2_checkcommands[$check_command].keys() - ['mon_meta']).empty()
+  $_install_check_command = pick($install_check_command, $_install_check_command_from_checkcommand, $_install_check_command_default)
   if $_install_check_command {
     if $_on_target {
       mon::install_checkcommand { $check_command: }
