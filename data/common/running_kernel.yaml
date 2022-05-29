@@ -1,0 +1,4 @@
+mon::icinga2_checkcommands:
+  running_kernel:
+    mon_meta:
+      types: {}
