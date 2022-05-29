@@ -88,8 +88,8 @@ define mon::service (
   Boolean                   $validate_vars = true,
   Optional[Boolean]         $install_check_command = undef,
 
-  Optional[Icinga2::Interval]         $check_interval = undef,
-  Optional[Icinga2::Interval]         $retry_interval = undef,
+  Optional[Icinga2::Interval] $check_interval = undef,
+  Optional[Icinga2::Interval] $retry_interval = undef,
 ) {
   if ! defined(Class['mon']) {
     fail('You must include the mon base class first.')
