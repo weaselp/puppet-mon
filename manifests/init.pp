@@ -105,10 +105,10 @@ class mon (
   include mon::services
 
   $icinga2_services.each|$service_type, $service_definitions| {
-    if defined("mon::service::${service_type}") {
-      create_resources("mon::service::${service_type}", $service_definitions)
+    if defined("mon::${service_type}") {
+      create_resources("mon::${service_type}", $service_definitions)
     } else {
-      fail("Check type mon::service::${service_type} not found")
+      fail("Check type mon::${service_type} not found")
     }
   }
 }
