@@ -69,7 +69,7 @@ class mon (
   class{ 'mon::icinga2':
   }
 
-  ensure_packages(['monitoring-plugins'])
+  ensure_packages(['monitoring-plugins', 'monitoring-plugins-contrib'])
 
   file { [
     $mon::monitoring_home,
