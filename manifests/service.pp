@@ -56,8 +56,9 @@
 #   Icinga host that this service belongs to
 # @param vars
 #   Variables (and their values) to set for this object
-#   The final variable set is obtained by merging vars_default, vars_hiera, and this,
-#   where vars_hiera may be provided in hiera under mon::service-defaults::<title>::vars.
+#   The final variable set is obtained by merging vars_default, vars_hiera*, and this,
+#   where vars_hiera* may be provided in hiera under mon::service-defaults::<check_command>::vars.
+#   and mon::service-defaults::<check_command>::<service_name>::vars.
 # @param vars_default
 #   Variables values set via puppet that can still be overridden by hiera values.
 #
@@ -94,8 +95,17 @@ define mon::service (
     fail('You must include the mon base class first.')
   }
 
-  $vars_hiera = lookup(
-    "mon::service-defaults::${title}::vars",
+  $vars_hiera_command = lookup(
+    "mon::service-defaults::${check_command}::vars",
+    Icinga2::CustomAttributes,
+    {
+      'strategy'        => 'deep',
+      'knockout_prefix' => '--',
+    },
+    {}
+  )
+  $vars_hiera_service = lookup(
+    "mon::service-defaults::${check_command}::${service_name}::vars",
     Icinga2::CustomAttributes,
     {
       'strategy'        => 'deep',
@@ -105,7 +115,8 @@ define mon::service (
   )
   $_vars = merge(
     $vars_default,
-    $vars_hiera,
+    $vars_hiera_command,
+    $vars_hiera_service,
     $vars,
   )
   if $validate_vars {
