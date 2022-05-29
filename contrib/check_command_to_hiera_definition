@@ -1,0 +1,136 @@
+#!/usr/bin/python3
+
+# read check command spec in json format from stdin.
+# e.g. from
+#  curl -k -s -u "$u:$p" 'https://localhost:5665/v1/objects/checkcommands'
+# and produce a hiera .yaml dictionary for us where we can define the
+# appropriate types for the variables.
+#
+# See mon::service for details on this.
+#
+# This script does not understand all the intricate details of how icinga2 check
+# commands can be defined, in particular once macros are involved.  However, it
+# handles most of the trivial cases quite well and so provides some benefit.
+
+import argparse
+import json
+import re
+import sys
+import ruamel.yaml
+from ruamel.yaml.comments import CommentedMap
+
+
+def dig(d, keys, default=None, index=0):
+  res = d.get(keys[index])
+  if res is None:
+    return default
+  if index >= len(keys):
+    return res
+  print(index, len(keys))
+  return dig(res, keys, default, index + 1)
+
+
+# Return the longest prefix of all list elements.
+def find_common_prefix(m):
+  # Based on https://stackoverflow.com/a/6718435 - CC BY-SA 3.0 - Ned Batchelder
+  """Given a list of strings, returns the longest common leading component"""
+  if not m:
+    return ''
+  s1 = min(m)
+  s2 = max(m)
+  for i, c in enumerate(s1):
+    if c != s2[i]:
+      return s1[:i]
+  return s1
+
+
+def eprint(*args, **kwargs):
+  print(*args, file=sys.stderr, **kwargs)
+
+
+class CheckCommand:
+  def __init__(self, json_attrs, args):
+    self.cmdline_args = args
+    self.name = json_attrs['name']
+    self.json_attrs = json_attrs
+    self._prototype_meta = {}
+
+    self._get_icinga2_check_args(json_attrs['arguments'])
+    self._process_icinga2_check_args()
+
+    if not self.cmdline_args.on_target:
+      self._prototype_meta['on_target'] = self.cmdline_args.on_target
+
+  def _get_icinga2_check_args(self, arguments):
+    self.check_args = {}
+    for argname, argopts in arguments.items():
+      for key in ('value', 'set_if'):
+        if key in argopts:
+          var_names = re.findall(r'\$([a-z\d_]+)\$', argopts[key])
+          for var_name in var_names:
+            self.check_args[var_name] = {'var': True}
+            if 'description' in argopts:
+              self.check_args[var_name]['description'] = argopts['description']
+            if key == 'set_if':
+              # noinspection PyTypeChecker
+              self.check_args[var_name]['type'] = 'bool'
+      if argopts.get('type') == 'Function':
+        eprint('Warning: %s argument %s evaluates a function -- do not really know about these.' % (
+          self.name, argname))
+
+  def _process_icinga2_check_args(self):
+    # check if the default prefix works:
+    common_prefix = self.name + '_'
+    if any(not i.startswith(common_prefix) for i in self.check_args.keys()):
+      # Need to search for another common prefix.  May even be empty.
+      common_prefix = find_common_prefix(self.check_args.keys())
+      self._prototype_meta['vars_key_prefix'] = common_prefix
+    common_prefix_len = len(common_prefix)
+
+    self._prototype_meta['types'] = CommentedMap()
+    for k in sorted(self.check_args):
+      abbreviated_key = k[common_prefix_len:]
+      if self.cmdline_args.description and self.check_args[k].get('description') is not None:
+        self._prototype_meta['types'].yaml_set_comment_before_after_key(key=abbreviated_key, before=self.check_args[k]['description'], indent=8)
+
+      if self.check_args[k].get('type') == 'bool':
+        self._prototype_meta['types'][abbreviated_key] = 'Optional[Boolean]'
+      else:
+        self._prototype_meta['types'][abbreviated_key] = 'Any'
+        self._prototype_meta['types'].yaml_add_eol_comment('TODO', abbreviated_key)
+
+  def add_to_dict(self, d):
+    d[self.name] = {'mon_meta': self._prototype_meta}
+
+
+parser = argparse.ArgumentParser(description='convert json of icinga2 check command object to a puppet class')
+parser.add_argument('-i', '--input', type=argparse.FileType('r'), default='-', help='Read json from file (stdin by default)')
+parser.add_argument('-l', '--list', action='store_true', default=False, help='list available check commands')
+parser.add_argument('-D', '--no-description', dest='description', action='store_false', default=True, help='Do not add variable description as yaml comment')
+parser.add_argument('-t', '--on-target', action='store_true', default=True, help='command is to be run on the monitoring target')
+parser.add_argument('-A', '--all', action='store_true', default=False, help='convert all commands')
+parser.add_argument('-H', '--hiera-namespace', default='mon::icinga2_checkcommands', help='Hiera namespace where check commands live')
+parser.add_argument('command', nargs='*', help='commands to process')
+cmdline_args = parser.parse_args()
+
+check_commands = json.load(cmdline_args.input)
+check_commands = check_commands['results']
+
+if cmdline_args.list:
+  names = sorted([c['attrs']['name'] for c in check_commands])
+  for n in names:
+    print(n)
+  sys.exit()
+
+hiera_data = {}
+commands = set(cmdline_args.command)
+for c in check_commands:
+  c = c['attrs']
+  cmd_name = c['name']
+  if not cmdline_args.all and cmd_name not in commands:
+    continue
+  CheckCommand(c, cmdline_args).add_to_dict(hiera_data)
+
+yaml = ruamel.yaml.YAML()
+yaml.indent(2)
+yaml.dump({cmdline_args.hiera_namespace: hiera_data}, sys.stdout)
