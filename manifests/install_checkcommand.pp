@@ -11,6 +11,9 @@
 # @param include_check_class
 #   Attempt to include the check class first, if it exists.
 #   If set to false, will only install the check file, even if a class exists.
+#
+# TODO: somebody needs to take care of wrapping this all in ensure_resource when
+# multiple instances ask for a command to be installed.
 define mon::install_checkcommand (
   Pattern[/\A[a-zA-Z0-9_]+\z/] $check_command = $title,
   Boolean $include_check_class = true,

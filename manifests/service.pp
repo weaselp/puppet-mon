@@ -1,5 +1,43 @@
 # Add a service check for a generic icinga check command
 #
+# The resource title usually follows the pattern '<check_command>/<service_name>', but
+# of course you are free to also set these two explicitly when it makes sense.
+#
+# The arguments that are supposed to be passed to a service check live in the vars
+# hash.  They are type-checked against schemas stored in hiera such as this:
+#
+#     mon::icinga2_checkcommands:
+#       swap:
+#         mon_meta:
+#           types:
+#             allswaps: Optional[Boolean]
+#             noswap: Optional[Enum['ok', 'warning', 'critical', 'unknown']]
+#
+# Any data not under non_meta is used by the mon class itself to create
+# check_commands for icinga2.  Cf. mon.
+#
+# The following keys can live under mon_meta:
+#  o install_check_command
+#    Whether to force installing or not installing the check_command script.
+#    By default, install_check_command is true if there are keys other than
+#    mon_meta in this checkcommands hash, and so mon created the check_command
+#    in icinga -- i.e., this check command is one that we are adding via puppet
+#    and so it makes sense that we also roll out the script to perform the
+#    actual check.
+#  o on_target
+#    Whether this check is supposed to run on the monitored system itself (if
+#    true) or on the monitoring master (if false).  Defaults to true.  Can be
+#    overridden in each instance of mon::service by passing an explicit
+#    on_target value there.
+#  o types
+#    A dictioanry of acceptable variables/arguments for this check_command.
+#    Maps from an argument name to a puppet type string.
+#  o vars_key_prefix
+#    A string to prefix to all variable/argument names before passing it on to icinga2.
+#    By default, this is the check name followed by an underscore if not specified in
+#    hiera, and again this can be overridden in each instance of mon::service
+#    by passing an explicit value to vars_key_prefix.
+#
 # @param check_command
 #   Icinga check command for this service
 #   If this resource title contains a slash (/), then the default value is the part before
@@ -107,6 +145,8 @@ define mon::service (
   $_install_check_command = pick($install_check_command, $_install_check_command_from_checkcommand, $_install_check_command_default)
   if $_install_check_command {
     if $_on_target {
+      # TODO: somebody needs to take care of wrapping this all in ensure_resource when
+      # multiple instances ask for a command to be installed.
       mon::install_checkcommand { $check_command: }
     }
   }
