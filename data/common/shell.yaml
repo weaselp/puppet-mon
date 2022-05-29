@@ -1,0 +1,11 @@
+mon::icinga2_checkcommands:
+  shell:
+    command: ['/bin/sh']
+    arguments:
+      '-c':
+        value: '$shell_command$'
+        description: 'command string to pass to shell for execution'
+    mon_meta:
+      install_check_command: false
+      types:
+        command: String
