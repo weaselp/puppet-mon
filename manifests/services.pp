@@ -9,6 +9,13 @@ class mon::services (
   mon::service { 'icinga': }
   mon::service { 'load': }
   mon::service { 'procs': }
+  mon::service { 'procs/procs-zombies':
+    vars_default => {
+      state    => 'Z',
+      warning  => 10,
+      critical => 20,
+    }
+  }
   mon::service { 'ssh': }
   mon::service { 'swap': }
   mon::service { 'users': }
