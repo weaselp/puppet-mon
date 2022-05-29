@@ -2,18 +2,33 @@ mon::icinga2_checkcommands:
   procs:
     mon_meta:
       types:
+        # Only scan for processes with args that contain STRING
         argument: Optional[String]
+        # Only scan for processes with args that contain the regex STRING
         argument_regex: Optional[String]
+        # Only scan for exact matches of COMMAND (without path)
         command: Optional[String]
-        critical: Any # XXX?
-        metric: Any # XXX?
+        # Generate critical state if metric is outside this range
+        critical: Optional[Mon::Monitoringrange]
+        # Check thresholds against metric
+        metric: "Optional[Enum['PROCS', 'VSZ', 'RSS', 'CPU', 'ELAPSED']]"
+        # Only scan for non kernel threads
         nokthreads: Optional[Boolean]
-        pcpu: Any # XXX?
+        # Only scan for processes with PCPU higher than indicated
+        pcpu: Optional[Numeric]
+        # Only scan for children of the parent process ID indicated
         ppid: Optional[Integer]
-        rss: Any # XXX?
-        state: Any # XXX?
-        timeout: Any # XXX?
+        # Only scan for processes with RSS higher than indicated
+        rss: Optional[Numeric]
+        # Only scan for processes that have one or more of the status flags you specify
+        state: Optional[String]
+        # Seconds before plugin times out
+        timeout: Optional[Numeric]
+        # Filter own process the traditional way by PID instead of /proc/pid/exe
         traditional: Optional[Boolean]
-        user: Any # XXX?
-        vsz: Any # XXX?
-        warning: Any # XXX?
+        # Only scan for processes with user name or ID indicated
+        user: Optional[Variant[String,Integer]]
+        # Only scan for processes with VSZ higher than indicated
+        vsz: Optional[Numeric]
+        # Generate warning state if metric is outside this range
+        warning: Optional[Mon::Monitoringrange]
