@@ -42,7 +42,7 @@ class mon::service::disk_all (
   $ignore_eregi_path   = pick($facts.dig('mon', 'misc', 'disk_all', 'ignore', 'eregi_path'), [])
   $partitions_excluded = pick($facts.dig('mon', 'misc', 'disk_all', 'ignore', 'partitions'), [])
 
-  mon::service::i2       { 'disk/disk all' :
+  mon::service       { 'disk/disk all' :
     vars => {
       all                 => true,
       cfree               => $cfree,

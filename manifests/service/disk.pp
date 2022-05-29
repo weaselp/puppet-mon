@@ -71,7 +71,7 @@ define mon::service::disk (
     }
   }
 
-  mon::service::i2 { "disk/${title}" :
+  mon::service { "disk/${title}" :
     service_name => $service_name,
     display_name => $display_name,
     vars         => {

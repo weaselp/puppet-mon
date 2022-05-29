@@ -46,7 +46,7 @@ class mon::service::ping (
   }
 
   $my_addresses.each |$address| {
-    mon::service::i2 { "ping/ping ${address}":
+    mon::service { "ping/ping ${address}":
       vars => {
         address => $address,
         cpl     => $cpl,

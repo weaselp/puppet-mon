@@ -18,7 +18,7 @@
 #   Icinga host that this service belongs to
 # @param vars
 #   Variables (and their values) to set for this object
-#   (Default) values may be provided in hiera under mon::service::i2::<title>::vars.
+#   (Default) values may be provided in hiera under mon::service-defaults::<title>::vars.
 #
 # @param validate_vars
 #   Validate the keys of vars against mon::icinga2_checkcommands.
@@ -32,7 +32,7 @@
 #
 # @param check_interval  cf. icinga2::object::service
 # @param retry_interval  cf. icinga2::object::service
-define mon::service::i2 (
+define mon::service (
   String                    $check_command = if ('/' in $title) { $title.split('/')[0] } else { $title },
   String                    $service_name  = $title.regsubst(/^(.*?\/)?(check_)?/, ''),
   Optional[String]          $display_name  = undef,
@@ -40,7 +40,7 @@ define mon::service::i2 (
   Optional[Stdlib::Host]    $worker        = undef,
   Optional[Stdlib::Host]    $host_name     = undef,
   Icinga2::CustomAttributes $vars          = lookup(
-    "mon::service::i2::${title}::vars",
+    "mon::service-defaults::${title}::vars",
     Icinga2::CustomAttributes,
     {
       'strategy'        => 'deep',
@@ -89,7 +89,7 @@ define mon::service::i2 (
     [ "${_vars_key_prefix}${key}", $value ]
   })
 
-  mon::icinga2::object::service { "i2::${title}" :
+  mon::icinga2::object::service { "mon::service::${title}" :
     check_command  => $check_command,
     service_name   => $service_name,
     display_name   => $display_name,
