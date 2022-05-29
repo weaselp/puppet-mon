@@ -56,7 +56,10 @@
 #   Icinga host that this service belongs to
 # @param vars
 #   Variables (and their values) to set for this object
-#   (Default) values may be provided in hiera under mon::service-defaults::<title>::vars.
+#   The final variable set is obtained by merging vars_default, vars_hiera, and this,
+#   where vars_hiera may be provided in hiera under mon::service-defaults::<title>::vars.
+# @param vars_default
+#   Variables values set via puppet that can still be overridden by hiera values.
 #
 # @param validate_vars
 #   Validate the keys of vars against mon::icinga2_checkcommands.
@@ -77,14 +80,8 @@ define mon::service (
   Optional[Boolean]         $on_target     = undef,
   Optional[Stdlib::Host]    $worker        = undef,
   Optional[Stdlib::Host]    $host_name     = undef,
-  Icinga2::CustomAttributes $vars          = lookup(
-    "mon::service-defaults::${title}::vars",
-    Icinga2::CustomAttributes,
-    {
-      'strategy'        => 'deep',
-      'knockout_prefix' => '--',
-    },
-    {} ),
+  Icinga2::CustomAttributes $vars          = {},
+  Icinga2::CustomAttributes $vars_default  = {},
   Optional[String]          $vars_key_prefix = undef,
 
   Boolean                   $validate_vars = true,
@@ -97,6 +94,20 @@ define mon::service (
     fail('You must include the mon base class first.')
   }
 
+  $vars_hiera = lookup(
+    "mon::service-defaults::${title}::vars",
+    Icinga2::CustomAttributes,
+    {
+      'strategy'        => 'deep',
+      'knockout_prefix' => '--',
+    },
+    {}
+  )
+  $_vars = merge(
+    $vars_default,
+    $vars_hiera,
+    $vars,
+  )
   if $validate_vars {
     $check_prototype_types = $mon::icinga2_checkcommands.dig($check_command, 'mon_meta', 'types')
     if $check_prototype_types =~ Undef {
@@ -104,11 +115,11 @@ define mon::service (
     }
 
     $check_prototype_types.each |$param_name, $param_type| {
-      assert_type($param_type, $vars[$param_name]) |$expected, $actual| {
+      assert_type($param_type, $_vars[$param_name]) |$expected, $actual| {
         fail("Check ${title}: Invalid type for variable ${param_name}.  Expected '${expected}', got '${actual}'.")
       }
     }
-    $invalid_keys = $vars.keys() - $check_prototype_types.keys()
+    $invalid_keys = $_vars.keys() - $check_prototype_types.keys()
     unless $invalid_keys.empty() {
       fail("Check ${title}: Invalid variables: ${invalid_keys}.")
     }
@@ -123,7 +134,7 @@ define mon::service (
     [$memo, $value][Integer($memo =~ Undef)]
   }
 
-  $_vars = Hash($vars.delete_undef_values().map |$key, $value| {
+  $_vars_renamed = Hash($_vars.delete_undef_values().map |$key, $value| {
     [ "${_vars_key_prefix}${key}", $value ]
   })
 
@@ -134,7 +145,7 @@ define mon::service (
     on_target      => $_on_target,
     worker         => $worker,
     host_name      => $host_name,
-    vars           => $_vars,
+    vars           => $_vars_renamed,
     check_interval => $check_interval,
     retry_interval => $retry_interval,
   }
