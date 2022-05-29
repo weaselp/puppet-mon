@@ -55,7 +55,10 @@ class CheckCommand:
     self.json_attrs = json_attrs
     self._prototype_meta = {}
 
-    self._get_icinga2_check_args(json_attrs['arguments'])
+    json_arguments = json_attrs['arguments']
+    if json_arguments is None:
+      json_arguments = {}
+    self._get_icinga2_check_args(json_arguments)
     self._process_icinga2_check_args()
 
     if not self.cmdline_args.on_target:
