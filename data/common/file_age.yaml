@@ -1,0 +1,16 @@
+mon::icinga2_checkcommands:
+  file_age:
+    mon_meta:
+      types:
+        # File must be at least this many bytes long (default: 0B)
+        critical_size: Optional[Mon::Monitoringrange]
+        # File must be no more than this many seconds old (default: 600s)
+        critical_time: Optional[Mon::Monitoringrange]
+        # File to monitor
+        file: Stdlib::Absolutepath
+        # return OK if the file does not exist
+        ignoremissing: Optional[Boolean]
+        # File must be at least this many bytes long
+        warning_size: Optional[Mon::Monitoringrange]
+        # File must be no more than this many seconds old (default: 240s)
+        warning_time: Optional[Mon::Monitoringrange]
