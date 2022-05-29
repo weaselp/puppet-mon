@@ -110,6 +110,7 @@ parser.add_argument('-D', '--no-description', dest='description', action='store_
 parser.add_argument('-t', '--on-target', action='store_true', default=True, help='command is to be run on the monitoring target')
 parser.add_argument('-A', '--all', action='store_true', default=False, help='convert all commands')
 parser.add_argument('-H', '--hiera-namespace', default='mon::icinga2_checkcommands', help='Hiera namespace where check commands live')
+parser.add_argument('-w', '--write-file', action='store_true', default=False, help='Write output to commands.yaml or <check_command_name>.yaml instead of stdout')
 parser.add_argument('command', nargs='*', help='commands to process')
 cmdline_args = parser.parse_args()
 
@@ -131,6 +132,16 @@ for c in check_commands:
     continue
   CheckCommand(c, cmdline_args).add_to_dict(hiera_data)
 
+
+if cmdline_args.write_file:
+  if len(hiera_data.keys()) != 1:
+    fn = 'commands.yaml'
+  else:
+    fn = list(hiera_data.keys())[0] + '.yaml'
+  fh = open(fn, 'w')
+else:
+  fh = sys.stdout
+
 yaml = ruamel.yaml.YAML()
 yaml.indent(2)
-yaml.dump({cmdline_args.hiera_namespace: hiera_data}, sys.stdout)
+yaml.dump({cmdline_args.hiera_namespace: hiera_data}, fh)
