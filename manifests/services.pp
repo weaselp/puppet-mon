@@ -6,10 +6,10 @@ class mon::services (
   include mon::service::disk_all
   include mon::service::ping
 
-  mon::check::i2 { 'icinga': }
-  mon::check::i2 { 'load': }
-  mon::check::i2 { 'procs': }
-  mon::check::i2 { 'ssh': }
-  mon::check::i2 { 'swap': }
-  mon::check::i2 { 'users': }
+  mon::service::i2 { 'icinga': }
+  mon::service::i2 { 'load': }
+  mon::service::i2 { 'procs': }
+  mon::service::i2 { 'ssh': }
+  mon::service::i2 { 'swap': }
+  mon::service::i2 { 'users': }
 }

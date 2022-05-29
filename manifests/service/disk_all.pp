@@ -1,6 +1,6 @@
 # Check all filesystems
 #
-# Auto-ignore filesystems from mon::check::disk.
+# Auto-ignore filesystems from mon::service::disk.
 #
 # @param wfree
 #   Exit with WARNING status if less than INTEGER units of disk are free or Exit with WARNING status if less than PERCENT of disk space is free
@@ -42,7 +42,7 @@ class mon::service::disk_all (
   $ignore_eregi_path   = pick($facts.dig('mon', 'misc', 'disk_all', 'ignore', 'eregi_path'), [])
   $partitions_excluded = pick($facts.dig('mon', 'misc', 'disk_all', 'ignore', 'partitions'), [])
 
-  mon::check::i2       { 'disk/disk all' :
+  mon::service::i2       { 'disk/disk all' :
     vars => {
       all                 => true,
       cfree               => $cfree,

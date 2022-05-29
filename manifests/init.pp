@@ -25,9 +25,9 @@
 # @param firewall
 #   The type of firewalling to use for icinga api access etc
 #
-# @param icinga2_checks
-#   List of checks to instantiate on this system.  Key from check class to a hash
-#   of check name and parameters.
+# @param icinga2_services
+#   List of service checks to instantiate on this system.  Key from check class
+#   to a hash of check name and parameters.
 # @param icinga2_checkcommands
 #   Data to create a set of icinga2::object::checkcommand instances iff we are
 #   the primary master.  For each check, the mon_meta hash key is removed, if it
@@ -53,7 +53,7 @@ class mon (
 
   Optional[Enum['ferm', 'nft']] $firewall = undef,
 
-  Hash[String, Hash] $icinga2_checks = {},
+  Hash[String, Hash] $icinga2_services = {},
   Hash[String, Hash] $icinga2_checkcommands = {},
   Stdlib::AbsolutePath $monitoring_home = '/opt/monitoring',
 
@@ -104,11 +104,11 @@ class mon (
 
   include mon::services
 
-  $icinga2_checks.each|$check_type, $check_definitions| {
-    if defined("mon::${check_type}") {
-      create_resources("mon::${check_type}", $check_definitions)
+  $icinga2_services.each|$service_type, $service_definitions| {
+    if defined("mon::service::${service_type}") {
+      create_resources("mon::service::${service_type}", $service_definitions)
     } else {
-      fail("Check type mon::${check_type} not found")
+      fail("Check type mon::service::${service_type} not found")
     }
   }
 }

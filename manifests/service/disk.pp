@@ -33,7 +33,7 @@
 # @param ignore_in_disk_all
 #   Automatically add the filesystem mount point or type or regex to the list of
 #   elements ignored by the disk-all check.
-define mon::check::disk (
+define mon::service::disk (
   String $service_name                                                            = "disk ${title}",
   Optional[String] $display_name                                                  = undef,
 
@@ -57,7 +57,7 @@ define mon::check::disk (
   if $num_defined_filters == 0 {
     fail('Need to specify a partition(mountpoint), a type, or an (i)regex for a path.')
   } elsif $num_defined_filters == 1 and $ignore_in_disk_all {
-    mon::misc::add_info_fact { "mon::check::disk/${title}":
+    mon::misc::add_info_fact { "mon::service::disk/${title}":
       data => {
         'disk_all' => {
           'ignore' => {
@@ -71,7 +71,7 @@ define mon::check::disk (
     }
   }
 
-  mon::check::i2 { "disk/${title}" :
+  mon::service::i2 { "disk/${title}" :
     service_name => $service_name,
     display_name => $display_name,
     vars         => {
