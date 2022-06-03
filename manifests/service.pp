@@ -94,6 +94,9 @@ define mon::service (
   if ! defined(Class['mon']) {
     fail('You must include the mon base class first.')
   }
+  if pick($mon::icinga2_checkcommands.dig($check_command, 'mon_meta', 'internal'), false) {
+    assert_private()
+  }
 
   $vars_hiera_command = lookup(
     "mon::service-defaults::${check_command}::vars",
