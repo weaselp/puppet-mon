@@ -37,8 +37,8 @@ define mon::service::shell_wrapped (
     mode    => '0711',
   })
 
-  $check_command = "${mon::monitoring_home}/etc/shell_wrapped/${script_name}"
-  file { $check_command:
+  $full_check_command = "${mon::monitoring_home}/etc/shell_wrapped/${script_name}"
+  file { $full_check_command:
     ensure  => file,
     owner   => 'root',
     group   => 'root',
@@ -47,30 +47,25 @@ define mon::service::shell_wrapped (
   }
 
   if $sudo =~ String {
-    $prefix_sudo = "sudo -u '${sudo}'"
     $sudo_user = $sudo
   } elsif $sudo {
-    $prefix_sudo = 'sudo'
     $sudo_user = 'root'
   } else {
-    $prefix_sudo = undef
+    $sudo_user = undef
   }
 
   if $sudo_user {
     sudo::conf { "icinga-shell-${title}":
-      content => "nagios ALL=(${sudo_user}) NOPASSWD: ${check_command}",
+      content => "nagios ALL=(${sudo_user}) NOPASSWD: ${full_check_command}",
     }
   }
 
-  $_command = [
-    $prefix_sudo,
-    $check_command,
-  ].delete_undef_values().join(' ')
   mon::service { "shell_wrapped/${title}" :
     service_name          => $service_name,
     display_name          => $display_name,
     vars                  => {
-      command => $_command,
+      command   => $script_name,
+      sudo_user => $sudo_user,
     },
     check_interval        => $check_interval,
     retry_interval        => $retry_interval,

@@ -7,7 +7,12 @@ mon::icinga2_checkcommands:
         description: 'command to call'
         skip_key: true
         required: true
+      '--sudo-user':
+        value: '$shell_wrapped_sudo_user$'
+        description: 'user to run command as'
+        order: -1
     mon_meta:
       internal: true
       types:
         command: String
+        sudo_user: Optional[String]
