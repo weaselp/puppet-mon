@@ -1,0 +1,12 @@
+mon::icinga2_checkcommands:
+  shell_wrapped:
+    command: ['/opt/monitoring/bin/shell_wrapped']
+    arguments:
+      'shell_wrapped_command':
+        value: '$shell_wrapped_command$'
+        description: 'command to call'
+        skip_key: true
+    mon_meta:
+      internal: true
+      types:
+        command: String
