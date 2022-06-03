@@ -78,7 +78,8 @@ class mon (
 
   file { [
     $mon::monitoring_home,
-    "${mon::monitoring_home}/bin"
+    "${mon::monitoring_home}/bin",
+    "${mon::monitoring_home}/etc",
     ]:
     ensure  => directory,
     force   => true,
