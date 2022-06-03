@@ -66,6 +66,11 @@ class mon (
     fail('master nodes should not change parent_zone name away from master.')
   }
 
+  # This (mon) class is always implicitly prepended to the list.
+  # Except, not just yet.
+  $all_checkcommand_classname_prefixes = $checkcommand_classname_prefixes
+  $all_checkcommand_sources            = $checkcommand_sources
+
   class{ 'mon::icinga2':
   }
 

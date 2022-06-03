@@ -23,7 +23,7 @@ define mon::install_checkcommand (
   }
 
   if $include_check_class {
-    $potential_class_names = $mon::checkcommand_classname_prefixes.map |$prefix| {
+    $potential_class_names = $mon::all_checkcommand_classname_prefixes.map |$prefix| {
       "${prefix}::${check_command}"
     }
     $defined_class_names = $potential_class_names.filter |$cn| { defined($cn) }
@@ -32,7 +32,7 @@ define mon::install_checkcommand (
   if $include_check_class and ! $defined_class_names.empty() {
     include $defined_class_names[0]
   } else {
-    $potential_source_names = $mon::checkcommand_sources.map |$prefix| {
+    $potential_source_names = $mon::all_checkcommand_sources.map |$prefix| {
       "${prefix}/${check_command}"
     }
     file { "${mon::monitoring_home}/bin/${check_command}":
