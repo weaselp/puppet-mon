@@ -6,6 +6,7 @@ mon::icinga2_checkcommands:
         value: '$shell_wrapped_command$'
         description: 'command to call'
         skip_key: true
+        required: true
     mon_meta:
       internal: true
       types:
