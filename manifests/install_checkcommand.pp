@@ -11,9 +11,6 @@
 # @param include_check_class
 #   Attempt to include the check class first, if it exists.
 #   If set to false, will only install the check file, even if a class exists.
-#
-# TODO: somebody needs to take care of wrapping this all in ensure_resource when
-# multiple instances ask for a command to be installed.
 define mon::install_checkcommand (
   Pattern[/\A[a-zA-Z0-9_]+\z/] $check_command = $title,
   Boolean $include_check_class = true,
@@ -35,11 +32,11 @@ define mon::install_checkcommand (
     $potential_source_names = $mon::all_checkcommand_sources.map |$prefix| {
       "${prefix}/${check_command}"
     }
-    file { "${mon::monitoring_home}/bin/${check_command}":
+    ensure_resource( 'file', "${mon::monitoring_home}/bin/${check_command}", {
       mode   => '0555',
       owner  => 'root',
       group  => 'root',
       source => $potential_source_names,
-    }
+    })
   }
 }

@@ -170,9 +170,9 @@ define mon::service (
   $_install_check_command = pick($install_check_command, $_install_check_command_from_checkcommand, $_install_check_command_default)
   if $_install_check_command {
     if $_on_target {
-      # TODO: somebody needs to take care of wrapping this all in ensure_resource when
-      # multiple instances ask for a command to be installed.
-      mon::install_checkcommand { $check_command: }
+      mon::install_checkcommand { "mon::service[${title}]" :
+        check_command => $check_command,
+      }
     }
   }
 }

@@ -77,7 +77,8 @@ define mon::service::shell_wrapped (
 
     install_check_command => false,
   }
-  mon::install_checkcommand { 'shell_wrapped':
+  mon::install_checkcommand { "mon::service::shell_wrapped[${title}]" :
+    check_command       => 'shell_wrapped',
     include_check_class => false,
   }
 }
