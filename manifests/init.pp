@@ -42,7 +42,7 @@
 # @param checkcommand_sources
 #   List of puppet source prefixes where check commands that we want to install
 #   via mon::install_checkcommand live.
-#   This module's files/check_commands is always implicitly prepended to the list.
+#   This module's files/commands is always implicitly prepended to the list.
 class mon (
   Array[Stdlib::Host, 1, 2]     $icinga2_masters,
   Stdlib::Host                  $icinga2_parent_zone = 'master',
@@ -70,7 +70,7 @@ class mon (
 
   $name_munged = $name.regsubst('::', '/', 'G')
   $all_checkcommand_classname_prefixes = [ $name ] + $checkcommand_classname_prefixes
-  $all_checkcommand_sources            = [ "puppet:///modules/${name_munged}/check_commands" ] + $checkcommand_sources
+  $all_checkcommand_sources            = [ "puppet:///modules/${name_munged}/commands" ] + $checkcommand_sources
 
   class{ 'mon::icinga2':
   }
