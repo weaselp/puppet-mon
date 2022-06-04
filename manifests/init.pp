@@ -37,11 +37,11 @@
 #
 # @param checkcommand_classname_prefixes
 #   List of puppet class name prefixes where check commands that we want to
-#   install via mon::install_checkcommand live.
+#   install via mon::install_command live.
 #   This module (mon) is always implicitly prepended to the list.
 # @param checkcommand_sources
 #   List of puppet source prefixes where check commands that we want to install
-#   via mon::install_checkcommand live.
+#   via mon::install_command live.
 #   This module's files/commands is always implicitly prepended to the list.
 class mon (
   Array[Stdlib::Host, 1, 2]     $icinga2_masters,

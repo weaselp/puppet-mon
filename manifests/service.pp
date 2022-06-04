@@ -17,9 +17,9 @@
 # check_commands for icinga2.  Cf. mon.
 #
 # The following keys can live under mon_meta:
-#  o install_check_command
+#  o install_command
 #    Whether to force installing or not installing the check_command script.
-#    By default, install_check_command is true if there are keys other than
+#    By default, install_command is true if there are keys other than
 #    mon_meta in this checkcommands hash, and so mon created the check_command
 #    in icinga -- i.e., this check command is one that we are adding via puppet
 #    and so it makes sense that we also roll out the script to perform the
@@ -64,7 +64,7 @@
 #
 # @param validate_vars
 #   Validate the keys of vars against mon::icinga2_checkcommands.
-# @param install_check_command
+# @param install_command
 #   Force installing (or not installing) the check_command script.  If not
 #   provided, we use the default from the check_command definition in hiera, or
 #   more precisely in mon::icinga2_checkcommands.
@@ -86,7 +86,7 @@ define mon::service (
   Optional[String]          $vars_key_prefix = undef,
 
   Boolean                   $validate_vars = true,
-  Optional[Boolean]         $install_check_command = undef,
+  Optional[Boolean]         $install_command = undef,
 
   Optional[Icinga2::Interval] $check_interval = undef,
   Optional[Icinga2::Interval] $retry_interval = undef,
@@ -164,14 +164,14 @@ define mon::service (
     retry_interval => $retry_interval,
   }
 
-  $_install_check_command_from_checkcommand = $mon::icinga2_checkcommands.dig($check_command, 'mon_meta', 'install_check_command')
-  $_install_check_command_default = ($check_command in $mon::icinga2_checkcommands) and
-                                    ! ($mon::icinga2_checkcommands[$check_command].keys() - ['mon_meta']).empty()
-  $_install_check_command = pick($install_check_command, $_install_check_command_from_checkcommand, $_install_check_command_default)
-  if $_install_check_command {
+  $_install_command_from_checkcommand = $mon::icinga2_checkcommands.dig($check_command, 'mon_meta', 'install_command')
+  $_install_command_default = ($check_command in $mon::icinga2_checkcommands) and
+                              ! ($mon::icinga2_checkcommands[$check_command].keys() - ['mon_meta']).empty()
+  $_install_command = pick($install_command, $_install_command_from_checkcommand, $_install_command_default)
+  if $_install_command {
     if $_on_target {
-      mon::install_checkcommand { "mon::service[${title}]" :
-        check_command => $check_command,
+      mon::install_command { "mon::service[${title}]" :
+        command_name => $check_command,
       }
     }
   }

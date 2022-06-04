@@ -1,18 +1,19 @@
-# Install a check script on a host
+# Install a check or notification script on a host
 #
-# The check name is given by check_command, which defaults to the resource title.
+# The check or notification script name is given by command_name, which
+# defaults to the resource title.
 #
 # If a class by that name exists in any of the mon::checkcommand_classname_prefixes,
 # then we include that class.  Otherwise, we try to install the file in
 # $mon::monitoring_home/bin/ from the sources in mon::checkcommand_sources.
 #
-# @param check_command
+# @param command_name
 #   Icinga check command for this service
 # @param include_check_class
 #   Attempt to include the check class first, if it exists.
 #   If set to false, will only install the check file, even if a class exists.
-define mon::install_checkcommand (
-  Pattern[/\A[a-zA-Z0-9_]+\z/] $check_command = $title,
+define mon::install_command (
+  Pattern[/\A[a-zA-Z0-9_]+\z/] $command_name = $title,
   Boolean $include_check_class = true,
 ) {
   if ! defined(Class['mon']) {
@@ -21,7 +22,7 @@ define mon::install_checkcommand (
 
   if $include_check_class {
     $potential_class_names = $mon::all_checkcommand_classname_prefixes.map |$prefix| {
-      "${prefix}::${check_command}"
+      "${prefix}::${command_name}"
     }
     $defined_class_names = $potential_class_names.filter |$cn| { defined($cn) }
   }
@@ -30,9 +31,9 @@ define mon::install_checkcommand (
     include $defined_class_names[0]
   } else {
     $potential_source_names = $mon::all_checkcommand_sources.map |$prefix| {
-      "${prefix}/${check_command}"
+      "${prefix}/${command_name}"
     }
-    ensure_resource( 'file', "${mon::monitoring_home}/bin/${check_command}", {
+    ensure_resource( 'file', "${mon::monitoring_home}/bin/${command_name}", {
       mode   => '0555',
       owner  => 'root',
       group  => 'root',

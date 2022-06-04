@@ -61,19 +61,19 @@ define mon::service::shell_wrapped (
   }
 
   mon::service { "shell_wrapped/${title}" :
-    service_name          => $service_name,
-    display_name          => $display_name,
-    vars                  => {
+    service_name    => $service_name,
+    display_name    => $display_name,
+    vars            => {
       command   => $script_name,
       sudo_user => $sudo_user,
     },
-    check_interval        => $check_interval,
-    retry_interval        => $retry_interval,
+    check_interval  => $check_interval,
+    retry_interval  => $retry_interval,
 
-    install_check_command => false,
+    install_command => false,
   }
-  mon::install_checkcommand { "mon::service::shell_wrapped[${title}]" :
-    check_command       => 'shell_wrapped',
+  mon::install_command { "mon::service::shell_wrapped[${title}]" :
+    command_name        => 'shell_wrapped',
     include_check_class => false,
   }
 }
