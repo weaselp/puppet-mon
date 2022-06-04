@@ -1,0 +1,94 @@
+#!/usr/bin/perl
+
+# An icinga2 notification script that sends notifications on to
+# a KGB bot instance.
+#
+# Copyright (c) 2022 Peter Palfrader
+
+use utf8;
+use strict;
+use warnings;
+
+use App::KGB::Client::ServerRef;
+use App::KGB::Client::RelayMsg;
+use Getopt::Long;
+use English;
+use YAML ();
+
+sub usage {
+  my ($fh, $ec) = @_;
+
+  print $fh "$PROGRAM_NAME --conf-file <conffile>\n";
+  print $fh "              --host-name=<HOSTNAME> --host-state=<HOSTSTATE> --host-output=<HOST-OUTPUT>\n";
+  print $fh "              --service-name=<SERVICENAME> --service-state=<SERVICESTATE> --service-output=<SERVICE-OUTPUT>\n";
+  print $fh "Conffile is a yaml file with keys repo-id (string) and servers\n";
+  print $fh "(a list of hashes with uri and pasword strings).\n";
+  exit $ec;
+}
+
+my $conf_file = '/opt/monitoring/etc/notification-kgb.conf';
+my $host_name;
+my $host_state;
+my $host_output;
+
+my $service_state;
+my $service_name;
+my $service_output;
+GetOptions(
+  "conf-file=s"  => \$conf_file,
+  "host-name=s"  => \$host_name,
+  "host-state=s" => \$host_state,
+  "host-output=s"  => \$host_output,
+
+  "service-name=s"  => \$service_name,
+  "service-state=s" => \$service_state,
+  "service-output=s"  => \$service_output,
+) or usage(\*STDERR, 1);
+
+die("Required option: conf-file.\n") unless defined $conf_file;
+die("Required option: host-name.\n") unless defined $host_name;
+
+die("At least one of host-state and service-state is required.\n") if (defined($host_state) + defined($service_state) < 1);
+die("Provide host-output with host-state.\n") unless (defined($host_state) == defined($host_output));
+die("Provide service-output with service-state.\n") unless (defined($service_state) == defined($service_output));
+
+my $conf = YAML::LoadFile($conf_file) or die "Error loading config from $conf_file\n";
+die "Invalid conf file: Needs to be a hash.\n" unless (ref($conf) eq "HASH");
+
+my $servers = $conf->{'servers'};
+my $repo_id = $conf->{'repo-id'};
+die "Invalid conf file: Got no repo-id.\n" unless (defined $repo_id);
+die "Invalid conf file: Got no servers array.\n" unless (ref($servers) eq "ARRAY");
+
+
+my $state = uc($service_state || $host_state);
+my $output = $service_output || $host_output;
+my $name = $service_name || $host_name;
+
+$output =~ s/\n.*//s;
+
+my $hostname_with_markup;
+if ($state =~ m/CRITICAL|DOWN|UNREACHABLE/ ) {
+  $hostname_with_markup = "\x035$host_name\x0f";
+} elsif ($state =~ m/WARNING/) {
+  $hostname_with_markup = "\x037$host_name\x0f";
+} elsif ($state =~ m/OK|UP/ ) {
+  $hostname_with_markup = "\x033$host_name\x0f";
+} elsif ($state =~ m/UNKNOWN/) {
+  $hostname_with_markup = "\x0310$host_name\x0f";
+} else {
+  $hostname_with_markup = $host_name;
+}
+
+my $relay_message = "[$hostname_with_markup] $name is $state: $output\n";
+
+my @servers = map {App::KGB::Client::ServerRef->new($_) } @$servers;
+my $client_args = {
+  repo_id         => $repo_id,
+  servers         => \@servers,
+  relay_message   => $relay_message,
+  use_color       => 1,
+};
+
+my $client = App::KGB::Client::RelayMsg->new($client_args);
+$client->process();
