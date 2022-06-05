@@ -57,15 +57,20 @@ define mon::service::disk (
   if $num_defined_filters == 0 {
     fail('Need to specify a partition(mountpoint), a type, or an (i)regex for a path.')
   } elsif $num_defined_filters == 1 and $ignore_in_disk_all {
+
+    $_ignore_hash = {
+      'partitions' => Array($partitions  , true).delete_undef_values(),
+      'type'       => Array($include_type, true).delete_undef_values(),
+      'ereg_path'  => Array($ereg_path   , true).delete_undef_values(),
+      'eregi_path' => Array($eregi_path  , true).delete_undef_values(),
+    }.filter |$key, $val| {
+      ! $val.empty()
+    }
+
     mon::misc::add_info_fact { "mon::service::disk/${title}":
       data => {
         'disk_all' => {
-          'ignore' => {
-            'partitions' => Array($partitions  , true).delete_undef_values(),
-            'type'       => Array($include_type, true).delete_undef_values(),
-            'ereg_path'  => Array($ereg_path   , true).delete_undef_values(),
-            'eregi_path' => Array($eregi_path  , true).delete_undef_values(),
-          },
+          'ignore' => $_ignore_hash,
         },
       },
     }
