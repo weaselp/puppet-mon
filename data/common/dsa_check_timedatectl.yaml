@@ -1,8 +1,8 @@
 mon::icinga2_checkcommands:
-  dsa-check-timedatectl:
+  dsa_check_timedatectl:
     arguments:
       "-s":
-        set_if: "$dsa-check-timedatectl-sync-only$"
+        set_if: "$dsa_check_timedatectl_sync_only$"
     mon_meta:
       types:
         sync_only: Optional[Boolean]
