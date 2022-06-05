@@ -8,58 +8,46 @@ class mon::icinga2::hierarchy (
 
   if $mon::icinga2_is_master {
     $log_duration = undef
-    $my_zone = 'master'
+    $this_zone_name = 'master'
+    $this_parent_zone = undef
   } else {
     $log_duration = 0
-    $my_zone = $trusted['certname']
+    $this_zone_name = $trusted['certname']
+    $this_parent_zone = $mon::icinga2_parent_zone
   }
 
-  ## Collect hierarchy objects that we want here
-  ########
+  $this_endpoint_name = $trusted['certname']
 
-  # Everybody should know about themselves
-  Icinga2::Object::Endpoint <<| title == $trusted['certname'] |>> # do not overwrite values here, as it will change the export too!
-  ## Nodes need to know about their parent zone.  On masters, this includes the other master.
-  Icinga2::Object::Endpoint <<| title != $trusted['certname'] and tag == "mon::icinga2::from-${mon::icinga2_parent_zone}" |>>
-  ## Nodes need to know about their children, but don't include other masters yet again
-  Icinga2::Object::Endpoint <<| title != $trusted['certname'] and tag == "mon::icinga2::to-${my_zone}" and tag != 'mon::icinga2::from-master' |>> { host => undef, }
+  $this_endpoint_data = {
+    endpoint_name => $this_endpoint_name,
+    host          => $this_endpoint_name,
+    log_duration  => $log_duration,
+  }
+  $this_zone_data = {
+    zone_name => $this_zone_name,
+    endpoints => [ $this_endpoint_name ],
+    parent    => $this_parent_zone,
+  }
 
+  @@mon::icinga2::hierarchy::node_and_subtree_exported { $this_endpoint_name:
+    node_parent_zone   => $this_parent_zone,
 
-  # Everybody should know about their own zone
-  Icinga2::Object::Zone <<| title == $my_zone |>>
-  # And all the global zones
+    node_endpoint_data => $this_endpoint_data,
+    node_zone_data     => $this_zone_data,
+    this_endpoint_data => $this_endpoint_data,
+    this_zone_data     => $this_zone_data,
+  }
+
+  ## Create zone and objects for this node and all our descendants
+  ## and export ourselves to them
+  Mon::Icinga2::Hierarchy::Node_and_subtree_exported <<| title == $this_endpoint_name |>>
+
+  # collect endpoints and zones from the parent all the way up to the root
+  Icinga2::Object::Endpoint <<| tag == "mon::icinga2::hierarchy::to-${this_endpoint_name}" |>>
+  Icinga2::Object::Zone <<| tag == "mon::icinga2::hierarchy::to-${this_endpoint_name}" |>>
   Icinga2::Object::Zone <<| global == true |>>
-  # And their parent zone
-  Icinga2::Object::Zone <<| tag == "mon::icinga2::from-${mon::icinga2_parent_zone}" |>>
-  # And their child zones
-  Icinga2::Object::Zone <<| tag == "mon::icinga2::to-${my_zone}" |>>
 
-
-  ## Export hierarchy objects
-  ########
-  $export_tags = [
-    "mon::icinga2::to-${mon::icinga2_parent_zone}",
-    "mon::icinga2::from-${my_zone}",
-  ]
-
-  @@icinga2::object::endpoint { $trusted['certname']:
-    tag          => $export_tags,
-    host         => $trusted['certname'],
-    log_duration => $log_duration,
-  }
-
-  if ! $mon::icinga2_is_master {
-    @@icinga2::object::zone { $my_zone:
-      tag       => $export_tags,
-      endpoints => [ $trusted['certname'] ],
-      parent    => $mon::icinga2_parent_zone,
-    }
-  } elsif $mon::icinga2_is_primary {
-    @@icinga2::object::zone { $my_zone:
-      tag       => $export_tags,
-      endpoints => $mon::icinga2_masters,
-    }
-
+  if $mon::icinga2_is_primary {
     @@icinga2::object::zone { 'global-templates':
       global => true,
     }
