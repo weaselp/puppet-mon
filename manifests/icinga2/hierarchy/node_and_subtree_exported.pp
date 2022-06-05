@@ -10,7 +10,7 @@
 # @param this_endpoint_data   The properties of the endpoint to create for the collecting node, to export to its children in turn
 # @param this_zone_data       The properties of the zone to create for the collecting node, to export to its children in turn
 
-# @param node_parent_zone     The name of the parent zone for the exporting node
+# @param node_parent_zone     The name of the parent zone for the exporting node.  We collect on this.
 define mon::icinga2::hierarchy::node_and_subtree_exported(
   Hash $node_endpoint_data,
   Hash $node_zone_data,
@@ -18,11 +18,15 @@ define mon::icinga2::hierarchy::node_and_subtree_exported(
   Hash $this_endpoint_data,
   Hash $this_zone_data,
 
-  Optional[Stdlib::Host] $node_parent_zone = undef,
+  Optional[String] $node_parent_zone = $node_zone_data['parent'],
 ) {
   assert_private()
   if ! defined(Class['mon']) {
     fail('You must include the mon base class first.')
+  }
+
+  if $node_parent_zone != $node_zone_data['parent'] {
+    fail("Confused.  Node parent zone mismatch (${node_parent_zone} vs. ${node_zone_data['parent']}).")
   }
 
   $node_endpoint_name  = $node_endpoint_data['endpoint_name']
@@ -42,7 +46,7 @@ define mon::icinga2::hierarchy::node_and_subtree_exported(
   $_node_endpoint_data = $node_endpoint_data.filter |$k, $v| {
     $k != 'host' or
     # prepare for the parent connecting to the child:
-    # $node_parent_zone == $this_zone_name
+    # $node_zone_data['parent'] == $this_zone_name
     false
   }
 

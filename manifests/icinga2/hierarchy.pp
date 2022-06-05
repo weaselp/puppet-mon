@@ -30,8 +30,6 @@ class mon::icinga2::hierarchy (
   }
 
   @@mon::icinga2::hierarchy::node_and_subtree_exported { $this_endpoint_name:
-    node_parent_zone   => $this_parent_zone,
-
     node_endpoint_data => $this_endpoint_data,
     node_zone_data     => $this_zone_data,
     this_endpoint_data => $this_endpoint_data,
