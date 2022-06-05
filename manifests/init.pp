@@ -34,6 +34,9 @@
 #   exists.
 # @param monitoring_home
 #   Directory where check scripts are installed to
+# @param icinga2_agent_connects_to_parent
+#   Whether this icinga agent connects to its parent.  If not, then the parent will
+#   attempt to connect to this agent.
 #
 # @param checkcommand_classname_prefixes
 #   List of puppet class name prefixes where check commands that we want to
@@ -60,6 +63,7 @@ class mon (
   Array[Stdlib::Host, 1, 2]     $icinga2_masters,
   Stdlib::Host                  $icinga2_parent_zone = 'master',
   Optional[String]              $icinga2_icinga_ca_host_fingerprint = undef,
+  Boolean                       $icinga2_agent_connects_to_parent = true,
 
   Optional[String] $icinga2_ssl_ticket_salt = undef,
   Optional[String] $icinga2_ido_db_password = undef,

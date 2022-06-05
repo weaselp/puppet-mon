@@ -10,6 +10,9 @@
 # @param this_endpoint_data   The properties of the endpoint to create for the collecting node, to export to its children in turn
 # @param this_zone_data       The properties of the zone to create for the collecting node, to export to its children in turn
 
+# @param node_agent_connects_to_parent
+#   Whether this node connects to its parent (or its parent to the node).
+#   Set from node's $mon::icinga2_agent_connects_to_parent.
 # @param node_parent_zone     The name of the parent zone for the exporting node.  We collect on this.
 define mon::icinga2::hierarchy::node_and_subtree_exported(
   Hash $node_endpoint_data,
@@ -18,6 +21,7 @@ define mon::icinga2::hierarchy::node_and_subtree_exported(
   Hash $this_endpoint_data,
   Hash $this_zone_data,
 
+  Boolean $node_agent_connects_to_parent = $mon::icinga2_agent_connects_to_parent,
   Optional[String] $node_parent_zone = $node_zone_data['parent'],
 ) {
   assert_private()
@@ -43,16 +47,20 @@ define mon::icinga2::hierarchy::node_and_subtree_exported(
   }
 
   # Only include the host (connection) info directly on our parent
-  $_node_endpoint_data = $node_endpoint_data.filter |$k, $v| {
-    $k != 'host' or
-    # prepare for the parent connecting to the child:
-    # $node_zone_data['parent'] == $this_zone_name
-    false
+  # and only if they are supposed to connect to us.
+  $_is_this_direct_parent_of_node = ($this_zone_name == $node_zone_data['parent'])
+  $_keep_host_attribute_parent_to_child = ($_is_this_direct_parent_of_node and !$node_agent_connects_to_parent)
+  $_keep_host_attribute_child_to_parent = ($_is_this_direct_parent_of_node and $node_agent_connects_to_parent)
+  $_node_endpoint_data_filtered = $node_endpoint_data.filter |$k, $v| {
+    $k != 'host' or $_keep_host_attribute_parent_to_child
+  }
+  $_this_endpoint_data_filtered = $this_endpoint_data.filter |$k, $v| {
+    $k != 'host' or $_keep_host_attribute_child_to_parent
   }
 
   # Create this endpoint and zone
   icinga2::object::endpoint{ $node_endpoint_name:
-    * => $_node_endpoint_data,
+    * => $_node_endpoint_data_filtered,
   }
   icinga2::object::zone{ $node_zone_name:
     * => $node_zone_data,
@@ -66,10 +74,9 @@ define mon::icinga2::hierarchy::node_and_subtree_exported(
 
   # export this puppet node's data to the host that exported this resource
   if $node_endpoint_name != $this_endpoint_name { # not to self
-    # TODO: if this is not the direct ancestor for node, filter out host?
     @@icinga2::object::endpoint{ "${this_endpoint_name}-to-${node_endpoint_name}":
       tag => "mon::icinga2::hierarchy::to-${node_endpoint_name}",
-      *   => $this_endpoint_data,
+      *   => $_this_endpoint_data_filtered,
     }
     @@icinga2::object::zone{ "${this_zone_name}-to-${node_endpoint_name}":
       tag => "mon::icinga2::hierarchy::to-${node_endpoint_name}",
