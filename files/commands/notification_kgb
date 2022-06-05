@@ -26,7 +26,7 @@ sub usage {
   exit $ec;
 }
 
-my $conf_file = '/opt/monitoring/etc/notification-kgb.conf';
+my $conf_file = '/opt/monitoring/etc/notification_kgb.conf';
 my $host_name;
 my $host_state;
 my $host_output;
