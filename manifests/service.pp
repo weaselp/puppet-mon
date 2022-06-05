@@ -76,15 +76,15 @@
 # @param retry_interval      cf. icinga2::object::service
 # @param max_check_attempts  cf. icinga2::object::service
 define mon::service (
-  String                    $check_command = if ('/' in $title) { $title.split('/')[0] } else { $title },
-  String                    $service_name  = $title.regsubst(/^(.*?\/)?(check_)?/, ''),
-  Optional[String]          $display_name  = undef,
-  Optional[Boolean]         $on_target     = undef,
-  Optional[Stdlib::Host]    $worker        = undef,
-  Optional[Stdlib::Host]    $host_name     = undef,
-  Icinga2::CustomAttributes $vars          = {},
-  Icinga2::CustomAttributes $vars_default  = {},
-  Optional[String]          $vars_key_prefix = undef,
+  Pattern[/\A[a-zA-Z0-9_]+\z/] $check_command = if ('/' in $title) { $title.split('/')[0] } else { $title },
+  String                       $service_name  = $title.regsubst(/^(.*?\/)?(check_)?/, ''),
+  Optional[String]             $display_name  = undef,
+  Optional[Boolean]            $on_target     = undef,
+  Optional[Stdlib::Host]       $worker        = undef,
+  Optional[Stdlib::Host]       $host_name     = undef,
+  Icinga2::CustomAttributes    $vars          = {},
+  Icinga2::CustomAttributes    $vars_default  = {},
+  Optional[String]             $vars_key_prefix = undef,
 
   Boolean                   $validate_vars = true,
   Optional[Boolean]         $install_command = undef,

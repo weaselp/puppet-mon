@@ -13,7 +13,7 @@
 #   Attempt to include the check class first, if it exists.
 #   If set to false, will only install the check file, even if a class exists.
 define mon::install_command (
-  Pattern[/\A[a-zA-Z0-9_][a-zA-Z0-9_-]*\z/] $command_name = $title,
+  Pattern[/\A[a-zA-Z0-9_]+\z/] $command_name = $title,
   Boolean $include_check_class = true,
 ) {
   if ! defined(Class['mon']) {
