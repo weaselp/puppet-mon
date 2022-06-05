@@ -3,4 +3,4 @@ mon::icinga2_checkcommands:
     mon_meta:
       types:
         allswaps: Optional[Boolean]
-        noswap: Optional[Enum['ok', 'warning', 'critical', 'unknown']]
+        noswap: Optional[Mon::Resultstate]
