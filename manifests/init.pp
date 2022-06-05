@@ -43,6 +43,19 @@
 #   List of puppet source prefixes where check commands that we want to install
 #   via mon::install_command live.
 #   This module's files/commands is always implicitly prepended to the list.
+#
+# @param default_check_interval
+#   A default value for all service checks.  cf. icinga2::object::service
+# @param default_retry_interval
+#   A default value for all service checks.  cf. icinga2::object::service
+# @param default_max_check_attempts
+#   A default value for all service checks.  cf. icinga2::object::service
+# @param default_host_check_interval
+#   A default value for all host checks.  cf. icinga2::object::host
+# @param default_host_retry_interval
+#   A default value for all host checks.  cf. icinga2::object::host
+# @param default_host_max_check_attempts
+#   A default value for all host checks.  cf. icinga2::object::host
 class mon (
   Array[Stdlib::Host, 1, 2]     $icinga2_masters,
   Stdlib::Host                  $icinga2_parent_zone = 'master',
@@ -61,6 +74,14 @@ class mon (
 
   Array[String] $checkcommand_classname_prefixes = [],
   Array[String] $checkcommand_sources = [],
+
+  Optional[Icinga2::Interval] $default_check_interval = undef,
+  Optional[Icinga2::Interval] $default_retry_interval = undef,
+  Optional[Integer[1]]        $default_max_check_attempts = undef,
+
+  Optional[Icinga2::Interval] $default_host_check_interval = undef,
+  Optional[Icinga2::Interval] $default_host_retry_interval = undef,
+  Optional[Integer[1]]        $default_host_max_check_attempts = undef,
 ) {
   $icinga2_is_master = $trusted['certname'] in $icinga2_masters
   $icinga2_is_primary = $trusted['certname'] == $icinga2_masters[0] # sets up master zone

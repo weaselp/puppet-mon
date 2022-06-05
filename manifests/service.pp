@@ -72,8 +72,9 @@
 #   Add this prefix to all keys in the vars hash.  Defaults to the data in hiera, or
 #   check_command followed by an undescore.
 #
-# @param check_interval  cf. icinga2::object::service
-# @param retry_interval  cf. icinga2::object::service
+# @param check_interval      cf. icinga2::object::service
+# @param retry_interval      cf. icinga2::object::service
+# @param max_check_attempts  cf. icinga2::object::service
 define mon::service (
   String                    $check_command = if ('/' in $title) { $title.split('/')[0] } else { $title },
   String                    $service_name  = $title.regsubst(/^(.*?\/)?(check_)?/, ''),
@@ -90,6 +91,7 @@ define mon::service (
 
   Optional[Icinga2::Interval] $check_interval = undef,
   Optional[Icinga2::Interval] $retry_interval = undef,
+  Optional[Integer[1]]        $max_check_attempts = undef,
 ) {
   if ! defined(Class['mon']) {
     fail('You must include the mon base class first.')
@@ -153,15 +155,17 @@ define mon::service (
   })
 
   mon::icinga2::object::service { "mon::service::${title}" :
-    check_command  => $check_command,
-    service_name   => $service_name,
-    display_name   => $display_name,
-    on_target      => $_on_target,
-    worker         => $worker,
-    host_name      => $host_name,
-    vars           => $_vars_renamed,
-    check_interval => $check_interval,
-    retry_interval => $retry_interval,
+    check_command      => $check_command,
+    service_name       => $service_name,
+    display_name       => $display_name,
+    on_target          => $_on_target,
+    worker             => $worker,
+    host_name          => $host_name,
+    vars               => $_vars_renamed,
+
+    check_interval     => $check_interval,
+    retry_interval     => $retry_interval,
+    max_check_attempts => $max_check_attempts,
   }
 
   $_install_command_from_checkcommand = $mon::icinga2_checkcommands.dig($check_command, 'mon_meta', 'install_command')
