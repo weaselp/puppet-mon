@@ -148,8 +148,8 @@ define mon::service (
     } else {
       {}
     }
-    @@mon::icinga2::ensure::checkcommand { $check_name :
-       * => $_filtered_data,
+    @@mon::icinga2::ensure::checkcommand { "${check_command}/${trusted['certname']}" :
+      * => $_filtered_data,
     }
     $force_skip_validation = ($mon_meta['types'] =~ Undef)
   } else {
@@ -204,7 +204,7 @@ define mon::service (
                               ! ($mon::icinga2_checkcommands[$check_command].keys() - ['mon_meta']).empty()
   $_install_command = pick(
     $install_command,
-    Boolean($create_check_command),
+    if $create_check_command { true } else { undef },
     $_install_command_from_checkcommand,
     $_install_command_default)
   if $_install_command {
