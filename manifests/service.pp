@@ -68,9 +68,21 @@
 #   Force installing (or not installing) the check_command script.  If not
 #   provided, we use the default from the check_command definition in hiera, or
 #   more precisely in mon::icinga2_checkcommands.
+#   If we create the checkcommand (cf. create_check_command), this defaults to true
+#   but can still be set to false explicitly.
 # @param vars_key_prefix
 #   Add this prefix to all keys in the vars hash.  Defaults to the data in hiera, or
-#   check_command followed by an undescore.
+#   check_command followed by an underscore.
+# @param create_check_command
+#   Implicitly create a check command.  This is primarily useful if we want to
+#   create a command without defining it in hiera first.  Usually this is only
+#   done for commands that take no arguments and probably only have once per host.
+#   This will also try to install the check command unless install_command is explictly
+#   set to false.
+#   If this value is a hash, its arguments are passed to create the check
+#   command (vars, args, etc), and any mon_meta values are used as if they were
+#   also in hera.
+#   We only validate vars if mon_meta has any types.
 #
 # @param check_interval      cf. icinga2::object::service
 # @param retry_interval      cf. icinga2::object::service
@@ -86,17 +98,23 @@ define mon::service (
   Icinga2::CustomAttributes    $vars_default  = {},
   Optional[String]             $vars_key_prefix = undef,
 
-  Boolean                   $validate_vars = true,
-  Optional[Boolean]         $install_command = undef,
+  Boolean                      $validate_vars = true,
+  Optional[Boolean]            $install_command = undef,
+  Variant[Boolean, Hash]       $create_check_command = false,
 
-  Optional[Icinga2::Interval] $check_interval = undef,
-  Optional[Icinga2::Interval] $retry_interval = undef,
-  Optional[Integer[1]]        $max_check_attempts = undef,
+  Optional[Icinga2::Interval]  $check_interval = undef,
+  Optional[Icinga2::Interval]  $retry_interval = undef,
+  Optional[Integer[1]]         $max_check_attempts = undef,
 ) {
   if ! defined(Class['mon']) {
     fail('You must include the mon base class first.')
   }
-  if pick($mon::icinga2_checkcommands.dig($check_command, 'mon_meta', 'internal'), false) {
+  $mon_meta = pick(
+    $mon::icinga2_checkcommands.dig($check_command, 'mon_meta'),
+    if $create_check_command =~ Hash { $create_check_command['mon_meta'] } else { undef },
+    {},
+  )
+  if pick($mon_meta['internal'], false) {
     assert_private()
   }
 
@@ -124,8 +142,21 @@ define mon::service (
     $vars_hiera_service,
     $vars,
   )
-  if $validate_vars {
-    $check_prototype_types = $mon::icinga2_checkcommands.dig($check_command, 'mon_meta', 'types')
+  if $create_check_command {
+    $_filtered_data = if $create_check_command =~ Hash {
+      $create_check_command.filter |$key, $val| { $key != 'mon_meta' }
+    } else {
+      {}
+    }
+    @@mon::icinga2::ensure::checkcommand { $check_name :
+       * => $_filtered_data,
+    }
+    $force_skip_validation = ($mon_meta['types'] =~ Undef)
+  } else {
+    $force_skip_validation = false
+  }
+  if $validate_vars and !$force_skip_validation{
+    $check_prototype_types = $mon_meta['types']
     if $check_prototype_types =~ Undef {
       fail("Did not find check_command ${check_command} or types for it in mon::icinga2_checkcommands.")
     }
@@ -141,11 +172,11 @@ define mon::service (
     }
   }
 
-  $_on_target_from_checkcommand = $mon::icinga2_checkcommands.dig($check_command, 'mon_meta', 'on_target')
+  $_on_target_from_checkcommand = $mon_meta['on_target']
   $_on_target = pick($on_target, $_on_target_from_checkcommand, true)
 
   # the reduce in the second line is like pick, but also accepts empty strings
-  $_vars_key_prefix_from_checkcommand = $mon::icinga2_checkcommands.dig($check_command, 'mon_meta', 'vars_key_prefix')
+  $_vars_key_prefix_from_checkcommand = $mon_meta['vars_key_prefix']
   $_vars_key_prefix = [$vars_key_prefix, $_vars_key_prefix_from_checkcommand, "${check_command}_"].reduce |$memo, $value| {
     [$memo, $value][Integer($memo =~ Undef)]
   }
@@ -168,10 +199,14 @@ define mon::service (
     max_check_attempts => $max_check_attempts,
   }
 
-  $_install_command_from_checkcommand = $mon::icinga2_checkcommands.dig($check_command, 'mon_meta', 'install_command')
+  $_install_command_from_checkcommand = $mon_meta['install_command']
   $_install_command_default = ($check_command in $mon::icinga2_checkcommands) and
                               ! ($mon::icinga2_checkcommands[$check_command].keys() - ['mon_meta']).empty()
-  $_install_command = pick($install_command, $_install_command_from_checkcommand, $_install_command_default)
+  $_install_command = pick(
+    $install_command,
+    Boolean($create_check_command),
+    $_install_command_from_checkcommand,
+    $_install_command_default)
   if $_install_command {
     if $_on_target {
       mon::install_command { "mon::service[${title}]" :
