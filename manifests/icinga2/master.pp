@@ -19,9 +19,12 @@ class mon::icinga2::master (
     '/etc/icinga2/zones.d/master',
     '/etc/icinga2/zones.d/global-templates',
     ]:
-    ensure => directory,
-    owner  => 'root',
-    group  => 'root',
-    mode   => '0755'
+    ensure  => directory,
+    owner   => 'root',
+    group   => 'root',
+    mode    => '0755',
+    force   => true,
+    recurse => true,
+    purge   => true,
   }
 }
