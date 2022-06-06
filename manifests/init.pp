@@ -121,17 +121,12 @@ class mon (
       $filtered_data = $data.filter |$key, $val| { $key != 'mon_meta' }
 
       unless $filtered_data.empty() {
-        icinga2::object::checkcommand{
-          $check_name :
-            * => $data.filter |$key, $val| { $key != 'mon_meta' },
-            ;
-          default:
-            command => ["${monitoring_home}/bin/${check_name}"],
-            target  => '/etc/icinga2/zones.d/global-templates/checkcommands.conf',
-            ;
+        mon::icinga2::ensure::checkcommand { $check_name :
+          * => $filtered_data,
         }
       }
     }
+    Mon::Icinga2::Ensure::Checkcommand <<| |>>
   }
 
   include mon::services
