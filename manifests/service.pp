@@ -137,10 +137,10 @@ define mon::service (
     {}
   )
   $_vars = merge(
-    $vars_default,
-    $vars_hiera_command,
-    $vars_hiera_service,
-    $vars,
+    $vars_default.delete_undef_values(),
+    $vars_hiera_command.delete_undef_values(),
+    $vars_hiera_service.delete_undef_values(),
+    $vars.delete_undef_values(),
   )
   if $create_check_command {
     $_filtered_data = if $create_check_command =~ Hash {
