@@ -17,7 +17,8 @@
 define mon::service::shell_wrapped (
   String $command,
   String $service_name = $title,
-  Pattern[/\A[a-zA-Z0-9_][a-zA-Z0-9 _.-]*\z/] $script_name = $service_name,
+  Pattern[/\A[a-zA-Z0-9_][a-zA-Z0-9 _.-]*\z/] $script_name = $service_name.regsubst('[^a-zA-Z0-9_-]', '_', 'G'),
+
 
   Optional[String] $display_name = undef,
   Variant[Boolean,Pattern[/\A[a-z0-9_][a-z0-9_-]*\z/]] $sudo = false,

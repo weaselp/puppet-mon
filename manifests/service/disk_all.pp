@@ -22,6 +22,9 @@
 #   Paths by case-insensitive regex to ignore when checking.  Cf. disk check options.
 # @param partitions_excluded
 #   Exclude these mountpoints from checking.  Cf. disk check options.
+#
+# @param sudo
+#   Run check as root or as the given user.
 class mon::service::disk_all (
   Variant[Integer,Pattern[/\A[0-9]+%\z/]] $wfree          = '10%',
   Variant[Integer,Pattern[/\A[0-9]+%\z/]] $cfree          = '20%',
@@ -34,6 +37,8 @@ class mon::service::disk_all (
   Array[String] $ignore_ereg_path = [],
   Array[String] $ignore_eregi_path = [],
   Array[Stdlib::AbsolutePath] $partitions_excluded = [],
+
+  Variant[Boolean,Pattern[/\A[a-z0-9_][a-z0-9_-]*\z/]] $sudo = false,
 ) {
   $exclude_types_base = [
     'cgroup',
@@ -60,22 +65,23 @@ class mon::service::disk_all (
   $_ignore_eregi_path   = ($ignore_eregi_path   + $fact_ignore_eregi_path).unique()
   $_partitions_excluded = ($partitions_excluded + $fact_partitions_excluded).unique()
 
-  mon::service       { 'disk/disk all' :
-    vars => {
-      all                 => true,
-      cfree               => $cfree,
-      wfree               => $wfree,
-      inode_cfree         => $inode_cfree,
-      inode_wfree         => $inode_wfree,
+  mon::service::disk { 'all':
+    service_name        => 'disk all',
+    sudo                => $sudo,
 
-      errors_only         => true,
-      exact_match         => true,
-      units               => $units,
+    all                 => true,
+    partitions          => [],
+    cfree               => $cfree,
+    wfree               => $wfree,
+    inode_cfree         => $inode_cfree,
+    inode_wfree         => $inode_wfree,
 
-      exclude_type        => $_exclude_type,
-      ignore_ereg_path    => $_ignore_ereg_path,
-      ignore_eregi_path   => $_ignore_eregi_path,
-      partitions_excluded => $_partitions_excluded,
-    }
+    errors_only         => true,
+    units               => $units,
+
+    exclude_type        => $_exclude_type,
+    ignore_ereg_path    => $_ignore_ereg_path,
+    ignore_eregi_path   => $_ignore_eregi_path,
+    partitions_excluded => $_partitions_excluded,
   }
 }
