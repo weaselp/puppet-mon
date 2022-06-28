@@ -1,7 +1,13 @@
 # Monitor basic services on our hosts.
+#
+# @param addresses List of addresses for this host.
+#   Override addresses list.
 class mon::services (
+  Optional[Array[Stdlib::IP::Address::Nosubnet]] $addresses = undef,
 ) {
-  mon::icinga2::object::host { $trusted['certname']: }
+  mon::icinga2::object::host { $trusted['certname']:
+    addresses => $addresses,
+  }
 
   include mon::service::disk_all
   include mon::service::ping
