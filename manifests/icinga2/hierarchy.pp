@@ -6,13 +6,12 @@ class mon::icinga2::hierarchy (
     fail('You must include the mon base class first.')
   }
 
+  $this_zone_name = $mon::this_zone_name
   if $mon::icinga2_is_master {
     $log_duration = undef
-    $this_zone_name = 'master'
     $this_parent_zone = undef
   } else {
     $log_duration = 0
-    $this_zone_name = $trusted['certname']
     $this_parent_zone = $mon::icinga2_parent_zone
   }
 

@@ -92,6 +92,10 @@ class mon (
   if ($icinga2_is_master and $icinga2_parent_zone != 'master') {
     fail('master nodes should not change parent_zone name away from master.')
   }
+  $this_zone_name = $icinga2_is_master ? {
+    true    => 'master',
+    default => $trusted['certname'],
+  }
 
   $name_munged = $name.regsubst('::', '/', 'G')
   $all_checkcommand_classname_prefixes = [ $name ] + $checkcommand_classname_prefixes

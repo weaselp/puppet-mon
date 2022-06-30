@@ -8,7 +8,7 @@ class mon::icinga2::master::icinga2 (
 
   class { 'icinga2':
     constants => {
-      'ZoneName'   => 'master',
+      'ZoneName'   => $mon::this_zone_name,
       'TicketSalt' => $mon::icinga2_ssl_ticket_salt,
     },
   }
