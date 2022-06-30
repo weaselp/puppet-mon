@@ -88,23 +88,23 @@
 # @param retry_interval      cf. icinga2::object::service
 # @param max_check_attempts  cf. icinga2::object::service
 define mon::service (
-  Pattern[/\A[a-zA-Z0-9_]+\z/] $check_command = if ('/' in $title) { $title.split('/')[0] } else { $title },
-  String                       $service_name  = $title.regsubst(/^(.*?\/)?(check_)?/, ''),
-  Optional[String]             $display_name  = undef,
-  Optional[Boolean]            $on_target     = undef,
-  Optional[Stdlib::Host]       $worker        = undef,
-  Optional[Stdlib::Host]       $host_name     = undef,
-  Icinga2::CustomAttributes    $vars          = {},
-  Icinga2::CustomAttributes    $vars_default  = {},
-  Optional[String]             $vars_key_prefix = undef,
+  Pattern[/\A[a-zA-Z0-9_-]+\z/] $check_command = if ('/' in $title) { $title.split('/')[0] } else { $title },
+  String                        $service_name  = $title.regsubst(/^(.*?\/)?(check_)?/, ''),
+  Optional[String]              $display_name  = undef,
+  Optional[Boolean]             $on_target     = undef,
+  Optional[Stdlib::Host]        $worker        = undef,
+  Optional[Stdlib::Host]        $host_name     = undef,
+  Icinga2::CustomAttributes     $vars          = {},
+  Icinga2::CustomAttributes     $vars_default  = {},
+  Optional[String]              $vars_key_prefix = undef,
 
-  Boolean                      $validate_vars = true,
-  Optional[Boolean]            $install_command = undef,
-  Variant[Boolean, Hash]       $create_check_command = false,
+  Boolean                       $validate_vars = true,
+  Optional[Boolean]             $install_command = undef,
+  Variant[Boolean, Hash]        $create_check_command = false,
 
-  Optional[Icinga2::Interval]  $check_interval = undef,
-  Optional[Icinga2::Interval]  $retry_interval = undef,
-  Optional[Integer[1]]         $max_check_attempts = undef,
+  Optional[Icinga2::Interval]   $check_interval = undef,
+  Optional[Icinga2::Interval]   $retry_interval = undef,
+  Optional[Integer[1]]          $max_check_attempts = undef,
 ) {
   if ! defined(Class['mon']) {
     fail('You must include the mon base class first.')

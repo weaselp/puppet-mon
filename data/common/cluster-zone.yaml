@@ -1,0 +1,7 @@
+mon::icinga2_checkcommands:
+  'cluster-zone':
+    mon_meta:
+      on_target: false
+      vars_key_prefix: ''
+      types:
+        cluster_zone: Stdlib::Host
