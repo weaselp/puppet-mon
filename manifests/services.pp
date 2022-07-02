@@ -2,14 +2,18 @@
 #
 # @param addresses List of addresses for this host.
 #   Override addresses list.
+# @param host_check_options
+#   Optional options to give to the host check
 # @param swap_check
 #   Add a swap check for this host.
 class mon::services (
   Optional[Array[Stdlib::IP::Address::Nosubnet]] $addresses = undef,
+  Hash    $host_check_options = {},
   Boolean $swap_check = true,
 ) {
   mon::icinga2::object::host { $trusted['certname']:
     addresses => $addresses,
+    *         => $host_check_options,
   }
 
   unless $mon::icinga2_is_master {
