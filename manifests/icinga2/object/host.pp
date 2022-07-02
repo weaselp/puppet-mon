@@ -11,7 +11,7 @@
 # @param max_check_attempts  cf. icinga2::object::host
 define mon::icinga2::object::host (
   Stdlib::Host $host_name = $title,
-  Array[Stdlib::IP::Address::Nosubnet] $addresses = pick($facts['mon_icinga2_source_addresses'], []),
+  Array[Stdlib::IP::Address::Nosubnet] $addresses = pick($facts['mon_icinga2_source_addresses'], [ $facts['ipaddress'], $facts['ipaddress6'] ].delete_undef_values() ),
   Optional[Stdlib::IP::Address::V4::Nosubnet] $address  = ($addresses.filter |$a| { $a !~ Stdlib::IP::Address::V6 })[0],
   Optional[Stdlib::IP::Address::V6::Nosubnet] $address6 = ($addresses.filter |$a| { $a =~ Stdlib::IP::Address::V6 })[0],
   Optional[Icinga2::CustomAttributes] $vars = undef,
