@@ -25,6 +25,7 @@ class mon::services (
     icinga2::object::dependency { 'dependency-agent-health-check':
       parent_service_name => 'cluster-zone',
       ignore_soft_states  => false,
+      disable_checks      => true,
       states              => ['OK'],
       apply               => true,
       apply_target        => 'Service',
