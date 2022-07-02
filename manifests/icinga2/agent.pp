@@ -7,7 +7,18 @@ class mon::icinga2::agent (
     fail('You must include the mon base class first.')
   }
 
-  class { 'icinga2':
+
+  # /etc/icinga2 is owned by the icinga2 module, and we do want to create
+  # a file in that tree *before* the module comes and installs icinga2
+  # so we can prevent mail being sent out before icinga2 is configured.
+  exec { 'icinga2 prevent package mailing people directly after installing':
+    command => @(EOF),
+      sh -c "mkdir -p /etc/icinga2/conf.d && touch /etc/icinga2/conf.d/notifications.conf"
+      | EOF
+    path    => $facts['path'],
+    creates => '/etc/icinga2',
+  }
+  -> class { 'icinga2':
     confd    => false,
     features => ['checker','mainlog'],
   }
