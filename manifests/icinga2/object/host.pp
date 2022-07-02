@@ -6,6 +6,7 @@
 # @param address6  IPv6 address of the host
 # @param vars      Variables (and their values) to set for this object
 #
+# @param command_endpoint    Endpoint to run this host's check from, if not the master
 # @param check_interval      cf. icinga2::object::host
 # @param retry_interval      cf. icinga2::object::host
 # @param max_check_attempts  cf. icinga2::object::host
@@ -16,6 +17,7 @@ define mon::icinga2::object::host (
   Optional[Stdlib::IP::Address::V6::Nosubnet] $address6 = ($addresses.filter |$a| { $a =~ Stdlib::IP::Address::V6 })[0],
   Optional[Icinga2::CustomAttributes] $vars = undef,
 
+  Optional[Stdlib::Host]      $command_endpoint = undef,
   Optional[Icinga2::Interval] $check_interval = undef,
   Optional[Icinga2::Interval] $retry_interval = undef,
   Optional[Integer[1]]        $max_check_attempts = undef,
@@ -31,6 +33,7 @@ define mon::icinga2::object::host (
     address6           => $address6,
     check_command      => 'hostalive',
     vars               => $vars,
+    command_endpoint   => $command_endpoint,
 
     check_interval     => [$check_interval    , $mon::default_host_check_interval     ].reduce |$memo, $value| { [$memo, $value][Integer($memo =~ Undef)] },
     retry_interval     => [$retry_interval    , $mon::default_host_retry_interval     ].reduce |$memo, $value| { [$memo, $value][Integer($memo =~ Undef)] },
