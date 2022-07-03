@@ -27,6 +27,7 @@ define mon::icinga2::object::service (
   }
 
   @@icinga2::object::service { "${host_name}::${title}":
+    tag                => 'mon::icinga2::object::service',
     target             => "/etc/icinga2/zones.d/master/${host_name}.conf",
     require            => Icinga2::Object::Host[$host_name],
 

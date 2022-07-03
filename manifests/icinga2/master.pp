@@ -12,8 +12,8 @@ class mon::icinga2::master (
     icingaweb_api_password => $mon::icinga2_icingaweb_api_password,
   }
 
-  Icinga2::Object::Host <<| |>>
-  Icinga2::Object::Service <<| |>>
+  Icinga2::Object::Host    <<| tag == 'mon::icinga2::object::host'    |>>
+  Icinga2::Object::Service <<| tag == 'mon::icinga2::object::service' |>>
 
   file { [
     '/etc/icinga2/zones.d/master',
