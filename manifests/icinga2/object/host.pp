@@ -28,6 +28,7 @@ define mon::icinga2::object::host (
 
   @@icinga2::object::host { $host_name:
     tag                => 'mon::icinga2::object::host',
+    # the target is ignored if we collect via puppetdb query
     target             => "/etc/icinga2/zones.d/master/${host_name}.conf",
 
     address            => $address,

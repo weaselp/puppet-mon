@@ -28,6 +28,7 @@ define mon::icinga2::object::service (
 
   @@icinga2::object::service { "${host_name}::${title}":
     tag                => 'mon::icinga2::object::service',
+    # the target and required settings are ignored if we collect via puppetdb query
     target             => "/etc/icinga2/zones.d/master/${host_name}.conf",
     require            => Icinga2::Object::Host[$host_name],
 
