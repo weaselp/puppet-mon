@@ -1,0 +1,18 @@
+mon::icinga2_checkcommands:
+  mailq:
+    mon_meta:
+      types:
+        # Generate critical state if the number is higher
+        critical: Integer
+        # Generate a critical state if the number is higher for the same domain
+        domain_critical: Optional[Integer]
+        # Generate a warning state if the number is higher for the same domain
+        domain_warning: Optional[Integer]
+        # Helps defining which mail server mailq command should be used in [ sendmail | qmail | postfix | exim | nullmailer ] (default = autodetect).
+        servertype: Optional[String]
+        # Use sudo to execute the mailq command. (thou should NOT)
+        sudo: Optional[Boolean]
+        # mailq command timeout in seconds
+        timeout: Optional[Integer]
+        # Generate warning state if the number is higher
+        warning: Integer
