@@ -74,6 +74,17 @@ class mon::icinga2::master (
       services => $services,
     }),
   }
+  concat { '/etc/icinga2/zones.d/master/auto-puppet.conf':
+    tag            => 'icinga2::config::file',
+    owner          => 'root',
+    group          => $icinga2::globals::group,
+    mode           => '0440',
+    warn           => true,
+    ensure_newline => true,
+  }
+  Concat::Fragment <<| tag == 'mon::icinga2::object' |>> {
+    target => '/etc/icinga2/zones.d/master/auto-puppet.conf',
+  }
   #Icinga2::Object::Host    <<| tag == 'mon::icinga2::object::host'    |>>
   #Icinga2::Object::Service <<| tag == 'mon::icinga2::object::service' |>>
 

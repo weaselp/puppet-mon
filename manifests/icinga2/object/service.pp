@@ -25,22 +25,41 @@ define mon::icinga2::object::service (
   if ! defined(Class['mon']) {
     fail('You must include the mon base class first.')
   }
+  $icinga_conf = @(EOF)
+    <%- |
+      String $title,
+      String $service_name,
+      Array  $imports = [],
+      Hash   $parameters = {},
+    | -%>
+    # Mon::Icinga2::Object::Service[<%= $title %>]
+    object Service "<%= $service_name %>" {
+    <%- $imports.each |$import| { -%>
+      import "<%= $i %>"
+    <%- } -%>
+    <%= icinga2_attributes($parameters, 2) -%>
+    }
+    | EOF
 
-  @@icinga2::object::service { "${host_name}::${title}":
-    tag                => 'mon::icinga2::object::service',
-    # the target and required settings are ignored if we collect via puppetdb query
-    target             => "/etc/icinga2/zones.d/master/${host_name}.conf",
-    require            => Icinga2::Object::Host[$host_name],
+  @@concat::fragment { "${host_name}::${title}":
+    tag     => 'mon::icinga2::object',
+    target  => 'overridden-on-collect',
+    order   => 75,
 
-    service_name       => $service_name,
-    display_name       => $display_name,
-    check_command      => $check_command,
-    host_name          => $host_name,
-    command_endpoint   => $worker,
-    vars               => $vars,
+    content => inline_epp($icinga_conf, {
+      title        => $title,
+      service_name => $service_name,
+      parameters   => {
+        display_name       => $display_name,
+        check_command      => $check_command,
+        host_name          => $host_name,
+        command_endpoint   => $worker,
+        vars               => $vars,
 
-    check_interval     => [$check_interval    , $mon::default_check_interval     ].reduce |$memo, $value| { [$memo, $value][Integer($memo =~ Undef)] },
-    retry_interval     => [$retry_interval    , $mon::default_retry_interval     ].reduce |$memo, $value| { [$memo, $value][Integer($memo =~ Undef)] },
-    max_check_attempts => [$max_check_attempts, $mon::default_max_check_attempts ].reduce |$memo, $value| { [$memo, $value][Integer($memo =~ Undef)] },
+        check_interval     => [$check_interval    , $mon::default_check_interval     ].reduce |$memo, $value| { [$memo, $value][Integer($memo =~ Undef)] },
+        retry_interval     => [$retry_interval    , $mon::default_retry_interval     ].reduce |$memo, $value| { [$memo, $value][Integer($memo =~ Undef)] },
+        max_check_attempts => [$max_check_attempts, $mon::default_max_check_attempts ].reduce |$memo, $value| { [$memo, $value][Integer($memo =~ Undef)] },
+      }.delete_undef_values(),
+    }),
   }
 }

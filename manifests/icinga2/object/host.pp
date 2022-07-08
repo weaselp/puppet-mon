@@ -25,20 +25,39 @@ define mon::icinga2::object::host (
   if ! defined(Class['mon']) {
     fail('You must include the mon base class first.')
   }
+  $icinga_conf = @(EOF)
+    <%- |
+      String $title,
+      Array  $imports = [],
+      Hash   $parameters = {},
+    | -%>
+    # Mon::Icinga2::Object::Host[<%= $title %>]
+    object Host "<%= $title %>" {
+    <%- $imports.each |$import| { -%>
+      import "<%= $i %>"
+    <%- } -%>
+    <%= icinga2_attributes($parameters, 2) -%>
+    }
+    | EOF
 
-  @@icinga2::object::host { $host_name:
-    tag                => 'mon::icinga2::object::host',
-    # the target is ignored if we collect via puppetdb query
-    target             => "/etc/icinga2/zones.d/master/${host_name}.conf",
+  @@concat::fragment { "${host_name}::${title}":
+    tag     => 'mon::icinga2::object',
+    target  => 'overridden-on-collect',
+    order   => 40,
 
-    address            => $address,
-    address6           => $address6,
-    check_command      => 'hostalive',
-    vars               => $vars,
-    command_endpoint   => $command_endpoint,
+    content => inline_epp($icinga_conf, {
+      title      => $title,
+      parameters => {
+        address            => $address,
+        address6           => $address6,
+        check_command      => 'hostalive',
+        vars               => $vars,
+        command_endpoint   => $command_endpoint,
 
-    check_interval     => [$check_interval    , $mon::default_host_check_interval     ].reduce |$memo, $value| { [$memo, $value][Integer($memo =~ Undef)] },
-    retry_interval     => [$retry_interval    , $mon::default_host_retry_interval     ].reduce |$memo, $value| { [$memo, $value][Integer($memo =~ Undef)] },
-    max_check_attempts => [$max_check_attempts, $mon::default_host_max_check_attempts ].reduce |$memo, $value| { [$memo, $value][Integer($memo =~ Undef)] },
+        check_interval     => [$check_interval    , $mon::default_host_check_interval     ].reduce |$memo, $value| { [$memo, $value][Integer($memo =~ Undef)] },
+        retry_interval     => [$retry_interval    , $mon::default_host_retry_interval     ].reduce |$memo, $value| { [$memo, $value][Integer($memo =~ Undef)] },
+        max_check_attempts => [$max_check_attempts, $mon::default_host_max_check_attempts ].reduce |$memo, $value| { [$memo, $value][Integer($memo =~ Undef)] },
+      }.delete_undef_values(),
+    }),
   }
 }
