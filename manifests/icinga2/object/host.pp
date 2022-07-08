@@ -42,7 +42,7 @@ define mon::icinga2::object::host (
 
   @@concat::fragment { "${host_name}::${title}":
     tag     => 'mon::icinga2::object',
-    target  => 'overridden-on-collect',
+    target  => "/etc/icinga2/zones.d/master/${host_name}.conf",
     order   => 40,
 
     content => inline_epp($icinga_conf, {

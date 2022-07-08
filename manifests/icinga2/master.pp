@@ -31,14 +31,17 @@ class mon::icinga2::master (
     <%= $item['parameters']['content'] -%>
     <%- } -%>
     | EOF
-  file { '/etc/icinga2/zones.d/master/auto-puppet.conf':
-    tag     => 'icinga2::config::file',
-    owner   => 'root',
-    group   => $icinga2::globals::group,
-    mode    => '0440',
-    content => inline_epp($icinga_conf, {
-      config_objects  => $config_objects,
-    }),
+  $by_target = $config_objects.group_by |$o| { $o['parameters']['target'] }
+  $by_target.each |$target, $objects| {
+    file { $target:
+      tag     => 'icinga2::config::file',
+      owner   => 'root',
+      group   => $icinga2::globals::group,
+      mode    => '0440',
+      content => inline_epp($icinga_conf, {
+        config_objects  => $objects,
+      }),
+    }
   }
   #Icinga2::Object::Host    <<| tag == 'mon::icinga2::object::host'    |>>
   #Icinga2::Object::Service <<| tag == 'mon::icinga2::object::service' |>>
