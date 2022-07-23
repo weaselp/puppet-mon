@@ -1,6 +1,7 @@
 mon::icinga2_checkcommands:
   icmp:
     mon_meta:
+      on_target: false
       types:
         # Host address
         address: Optional[Stdlib::IP::Address::Nosubnet]
