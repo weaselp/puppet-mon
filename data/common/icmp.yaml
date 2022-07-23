@@ -1,0 +1,30 @@
+mon::icinga2_checkcommands:
+  icmp:
+    mon_meta:
+      types:
+        # Host address
+        address: Optional[Stdlib::IP::Address::Nosubnet]
+        # critical threshold (currently 500.000ms,80%)
+        cpl: Optional[Integer[0,100]]
+        # critical threshold (currently 500.000ms,80%)
+        crta: Optional[Integer]
+        # Number of icmp data bytes to send. Packet size will be data bytes + icmp header (currently 68 + 8)
+        data_bytes: Optional[Integer]
+        # number of alive hosts required for success
+        hosts_alive: Optional[Integer]
+        # max packet interval (currently 80.000ms)
+        packet_interval: Optional[Integer]
+        # number of packets to send (currently 5)
+        packets: Optional[Integer]
+        # specify a source IP address or device name
+        source: Optional[Stdlib::IP::Address::Nosubnet]
+        # max target interval (currently 0.000ms)
+        target_interval: Optional[Integer]
+        # timeout value (seconds, currently  10)
+        timeout: Optional[Integer]
+        # TTL on outgoing packets (currently 0)
+        ttl: Optional[Integer]
+        # warning threshold (currently 200.000ms,40%)
+        wpl: Optional[Integer[0,100]]
+        # warning threshold (currently 200.000ms,40%)
+        wrta: Optional[Integer]
