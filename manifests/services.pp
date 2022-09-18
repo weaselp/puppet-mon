@@ -27,6 +27,7 @@ class mon::services (
 
   if $mon::icinga2_is_master {
     icinga2::object::dependency { 'dependency-agent-health-check':
+      parent_host_name    => 'service.command_endpoint',
       parent_service_name => 'cluster-zone',
       ignore_soft_states  => false,
       disable_checks      => true,
