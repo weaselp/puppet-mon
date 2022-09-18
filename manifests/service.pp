@@ -76,7 +76,7 @@
 # @param create_check_command
 #   Implicitly create a check command.  This is primarily useful if we want to
 #   create a command without defining it in hiera first.  Usually this is only
-#   done for commands that take no arguments and probably only have once per host.
+#   done for commands that take no arguments and probably only have one per host.
 #   This will also try to install the check command unless install_command is explictly
 #   set to false.
 #   If this value is a hash, its arguments are passed to create the check
