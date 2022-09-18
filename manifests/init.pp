@@ -142,4 +142,7 @@ class mon (
       fail("Check type mon::${service_type} not found")
     }
   }
+
+  # install requested check commands
+  Mon::Install_command <<| tag == "worker--${trusted['certname']}" |>>
 }
