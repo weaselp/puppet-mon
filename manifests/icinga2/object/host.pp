@@ -36,7 +36,7 @@ define mon::icinga2::object::host (
     <%- $imports.each |$import| { -%>
       import "<%= $i %>"
     <%- } -%>
-    <%= icinga2_attributes($parameters, 2) -%>
+    <%= icinga2::parse($parameters, 2) -%>
     }
     | EOF
 
