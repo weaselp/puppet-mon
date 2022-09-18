@@ -15,6 +15,8 @@
 #
 # @param rfc1918_addresses
 #   Add ping checks for IPv4 Private-Use (RFC1918) addresses
+# @param exclude_addresses
+#   Exclude addresses in these networks from ping checks
 class mon::service::ping (
   Optional[Integer[0,100]] $cpl = undef,
   Optional[Integer] $crta       = undef,
@@ -23,6 +25,7 @@ class mon::service::ping (
   Optional[Integer[0,100]] $wpl = undef,
   Optional[Integer] $wrta       = undef,
   Boolean $rfc1918_addresses = false,
+  Array[Stdlib::IP::Address] $exclude_addresses = [],
 ) {
   $my_addresses = $facts['networking']['interfaces'].map |$if, $data| {
     pick($data['bindings'],[]).map |$binding| {
@@ -43,6 +46,7 @@ class mon::service::ping (
     and ($rfc1918_addresses or ! ip_in_cidr($addr, '10.0.0.0/8'))     # IPv4 Private-Use [RFC1968; RFC6890]
     and ($rfc1918_addresses or ! ip_in_cidr($addr, '172.16.0.0/12'))  # IPv4 Private-Use [RFC1968; RFC6890]
     and ($rfc1918_addresses or ! ip_in_cidr($addr, '192.168.0.0/16')) # IPv4 Private-Use [RFC1968; RFC6890]
+    and ! $exclude_addresses.any |$excluded_net| { ip_in_cidr($addr, $excluded_net) } # Explicit exclude
   }
 
   $my_addresses.each |$address| {
