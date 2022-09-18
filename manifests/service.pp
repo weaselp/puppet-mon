@@ -208,7 +208,12 @@ define mon::service (
     $_install_command_from_checkcommand,
     $_install_command_default)
   if $_install_command {
-    if $_on_target {
+    if $worker {
+      mon::install_command_request { "mon::service[${title}]" :
+        worker       => $worker,
+        command_name => $check_command,
+      }
+    } elsif $_on_target {
       mon::install_command { "mon::service[${title}]" :
         command_name => $check_command,
       }
