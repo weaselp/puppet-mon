@@ -76,7 +76,10 @@ define mon::icinga2::hierarchy::node_and_subtree_exported(
   if $node_endpoint_name != $this_endpoint_name { # not to self
     @@icinga2::object::endpoint{ "${this_endpoint_name}-to-${node_endpoint_name}":
       tag => "mon::icinga2::hierarchy::to-${node_endpoint_name}",
-      *   => $_this_endpoint_data_filtered,
+      *   => merge(
+        $_this_endpoint_data_filtered,
+        pick($mon::icinga2::hierarchy::exported_my_endpoint_overrides_for_peer[$node_endpoint_name], {}),
+      ),
     }
     @@icinga2::object::zone{ "${this_zone_name}-to-${node_endpoint_name}":
       tag => "mon::icinga2::hierarchy::to-${node_endpoint_name}",

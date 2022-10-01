@@ -1,5 +1,14 @@
 # Set up zones and endpoints config on all icinga2 hosts.
+#
+# @param exported_my_endpoint_overrides_for_peer
+#   Override values for setting in each given endpoint we export.  This
+#   can be used to, for instance, redirect connections if host Alice
+#   cannot get to its monitoring upstream Uncle via the normal route:
+#   set this to { Alice => { host => 192.0.2.42 } } in Uncles's hiera.
+#
+#   That let's Alice know that to talk to Uncle, it should connect to 192.0.2.42.
 class mon::icinga2::hierarchy (
+  Hash[Stdlib::Fqdn, Hash] $exported_my_endpoint_overrides_for_peer = {}
 ) {
   assert_private()
   if ! defined(Class['mon']) {
