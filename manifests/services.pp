@@ -4,11 +4,13 @@
 #   Override addresses list.
 # @param host_check_options
 #   Optional options to give to the host check
-# @param swap_check
-#   Add a swap check for this host.
+# @param ssh_check       Add a ssh check for this host.
+# @param swap_check      Add a swap check for this host.
 class mon::services (
   Optional[Array[Stdlib::IP::Address::Nosubnet]] $addresses = undef,
   Hash    $host_check_options = {},
+
+  Boolean $ssh_check = true,
   Boolean $swap_check = true,
 ) {
   mon::icinga2::object::host { $trusted['certname']:
@@ -53,7 +55,9 @@ class mon::services (
       critical => 20,
     }
   }
-  mon::service { 'ssh': }
+  if $ssh_check {
+    mon::service { 'ssh': }
+  }
   if $swap_check {
     mon::service { 'swap': }
   }
