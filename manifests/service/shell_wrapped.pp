@@ -12,17 +12,19 @@
 # @param script_name
 #   Name of the wrapper script we produce (defaults to service name)
 #
+# @param host_name       cf. icinga2::object::service
 # @param check_interval  cf. icinga2::object::service
 # @param retry_interval  cf. icinga2::object::service
 define mon::service::shell_wrapped (
   String $command,
   String $service_name = $title,
-  Pattern[/\A[a-zA-Z0-9_][a-zA-Z0-9 _.-]*\z/] $script_name = $service_name.regsubst('[^a-zA-Z0-9_-]', '_', 'G'),
+  Pattern[/\A[a-zA-Z0-9_][a-zA-Z0-9 _.-]*\z/] $script_name = $title.regsubst('[^a-zA-Z0-9_-]', '_', 'G'),
 
 
   Optional[String] $display_name = undef,
   Variant[Boolean,Pattern[/\A[a-z0-9_][a-z0-9_-]*\z/]] $sudo = false,
 
+  Optional[Stdlib::Host]      $host_name      = undef,
   Optional[Icinga2::Interval] $check_interval = undef,
   Optional[Icinga2::Interval] $retry_interval = undef,
 ) {
@@ -68,6 +70,7 @@ define mon::service::shell_wrapped (
       command   => $script_name,
       sudo_user => $sudo_user,
     },
+    host_name       => $host_name,
     check_interval  => $check_interval,
     retry_interval  => $retry_interval,
 
