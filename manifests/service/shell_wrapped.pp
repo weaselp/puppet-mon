@@ -12,9 +12,10 @@
 # @param script_name
 #   Name of the wrapper script we produce (defaults to service name)
 #
-# @param host_name       cf. icinga2::object::service
-# @param check_interval  cf. icinga2::object::service
-# @param retry_interval  cf. icinga2::object::service
+# @param host_name           cf. icinga2::object::service
+# @param check_interval      cf. icinga2::object::service
+# @param retry_interval      cf. icinga2::object::service
+# @param max_check_attempts  cf. icinga2::object::service
 define mon::service::shell_wrapped (
   String $command,
   String $service_name = $title,
@@ -24,9 +25,10 @@ define mon::service::shell_wrapped (
   Optional[String] $display_name = undef,
   Variant[Boolean,Pattern[/\A[a-z0-9_][a-z0-9_-]*\z/]] $sudo = false,
 
-  Optional[Stdlib::Host]      $host_name      = undef,
-  Optional[Icinga2::Interval] $check_interval = undef,
-  Optional[Icinga2::Interval] $retry_interval = undef,
+  Optional[Stdlib::Host]      $host_name          = undef,
+  Optional[Icinga2::Interval] $check_interval     = undef,
+  Optional[Icinga2::Interval] $retry_interval     = undef,
+  Optional[Integer[1]]        $max_check_attempts = undef,
 ) {
   include mon
 
@@ -64,17 +66,18 @@ define mon::service::shell_wrapped (
   }
 
   mon::service { "shell_wrapped/${title}" :
-    service_name    => $service_name,
-    display_name    => $display_name,
-    vars            => {
+    service_name       => $service_name,
+    display_name       => $display_name,
+    vars               => {
       command   => $script_name,
       sudo_user => $sudo_user,
     },
-    host_name       => $host_name,
-    check_interval  => $check_interval,
-    retry_interval  => $retry_interval,
+    host_name          => $host_name,
+    check_interval     => $check_interval,
+    retry_interval     => $retry_interval,
+    max_check_attempts => $max_check_attempts,
 
-    install_command => false,
+    install_command    => false,
   }
   mon::install_command { "mon::service::shell_wrapped[${title}]" :
     command_name        => 'shell_wrapped',
