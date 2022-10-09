@@ -1,0 +1,95 @@
+mon::icinga2_checkcommands:
+  http:
+    mon_meta:
+      on_target: false
+      types:
+        # IP address or name (use numeric address if possible to bypass DNS lookup)
+        address: Optional[Stdlib::Host]
+        # Username:password on sites with basic authentication
+        auth_pair: Optional[String]
+        # Minimum number of days a certificate has to be valid. This parameter explicitely sets the port to 443 and ignores the URL if passed.
+        certificate: Optional[Integer]
+        # Name of file contains the client certificate (PEM format)
+        clientcert: Optional[Stdlib::Absolutepath]
+        # Specify Content-Type header when POSTing
+        contenttype: Optional[String]
+        # Response time to result in critical status (seconds)
+        critical_time: Optional[Integer]
+        # Comma-delimited list of strings, at least one of them is expected in the first (status) line of the server response (default: HTTP/1.)
+        expect: Optional[String]
+        # Search page for case-insensitive regex
+        expect_body_eregi: Optional[String]
+        # Search page for regex
+        expect_body_regex: Optional[String]
+        # Print additional perfdata
+        extendedperfdata: Optional[Boolean]
+        # Any other tags to be sent in http header
+        header: Optional[String]
+        # String to expect in the response headers
+        headerstring: Optional[Variant[String,Array[String]]]
+        # Don't wait for document body: stop reading after headers
+        ignore_body: Optional[Boolean]
+        # Return CRITICAL if found, OK if not
+        invertregex: Optional[Boolean]
+        # Use IPv4 connection
+        ipv4: Optional[Boolean]
+        # Use IPv6 connection
+        ipv6: Optional[Boolean]
+        # Allow regex to span newline
+        linespan: Optional[Boolean]
+        # Wrap output in HTML link
+        link: Optional[Boolean]
+        # Warn if document is more than seconds old
+        maxage: Optional[Integer]
+        # Set http method (for example: HEAD, OPTIONS, TRACE, PUT, DELETE)
+        method: Optional[String]
+        # How to handle redirect pages
+        onredirect: Optional[Enum['ok', 'warning', 'critical', 'follow', 'sticky', 'stickyport']]
+        # Minim page size required:Maximum page size required
+        pagesize: Optional[Integer]
+        # Port number (default: 80)
+        port: Optional[Stdlib::Port]
+        # URL encoded http POST data
+        post: Optional[String]
+        # Name of file contains the private key (PEM format)
+        privatekey: Optional[Stdlib::Absolutepath]
+        # Username:password on proxy-servers with basic authentication
+        proxy_auth_pair: Optional[String]
+        # Enable SSL/TLS hostname extension support (SNI)
+        sni: Optional[Boolean]
+        # Connect via SSL
+        ssl: Optional[Boolean]
+        # Connect via SSL version SSLv2
+        ssl_force_sslv2: Optional[Boolean]
+        # Connect via SSL version SSLv2 and newer
+        ssl_force_sslv2_or_higher: Optional[Boolean]
+        # Connect via SSL version SSLv3
+        ssl_force_sslv3: Optional[Boolean]
+        # Connect via SSL version SSLv3 and newer
+        ssl_force_sslv3_or_higher: Optional[Boolean]
+        # Connect via SSL version TLSv1
+        ssl_force_tlsv1: Optional[Boolean]
+        # Connect via SSL version TLSv1.1
+        ssl_force_tlsv1_1: Optional[Boolean]
+        # Connect via SSL version TLSv1.1 and newer
+        ssl_force_tlsv1_1_or_higher: Optional[Boolean]
+        # Connect via SSL version TLSv1.2
+        ssl_force_tlsv1_2: Optional[Boolean]
+        # Connect via SSL version TLSv1.2 and newer
+        ssl_force_tlsv1_2_or_higher: Optional[Boolean]
+        # Connect via SSL version TLSv1 and newer
+        ssl_force_tlsv1_or_higher: Optional[Boolean]
+        # String to expect in the content
+        string: Optional[String]
+        # Seconds before connection times out
+        timeout: Optional[Integer]
+        # URL to GET or POST (default: /)
+        uri: Optional[String]
+        # String to be sent in http header as User Agent
+        useragent: Optional[String]
+        # Show details for command-line debugging
+        verbose: Optional[Boolean]
+        # Host name argument for servers using host headers (virtual host)
+        vhost: Optional[String]
+        # Response time to result in warning status (seconds)
+        warn_time: Optional[Integer]
