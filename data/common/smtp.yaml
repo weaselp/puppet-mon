@@ -1,0 +1,41 @@
+mon::icinga2_checkcommands:
+  smtp:
+    mon_meta:
+      on_target: false
+      types:
+        # Host name, IP Address, or unix socket (must be an absolute path)
+        address: Optional[Stdlib::Host]
+        # SMTP AUTH password
+        authpass: Optional[String]
+        # SMTP AUTH type to check (default none, only LOGIN supported)
+        authtype: Optional[String]
+        # SMTP AUTH username
+        authuser: Optional[String]
+        # Minimum number of days a certificate has to be valid
+        certificate_age: Optional[Integer]
+        # SMTP command
+        command: Optional[String]
+        # Response time to result in critical status (seconds)
+        critical: Optional[Integer]
+        # String to expect in first line of server response (default: '220')
+        expect: Optional[String]
+        # FQDN used for HELO
+        helo_fqdn: Optional[String]
+        # Ignore failure when sending QUIT command to server
+        ignore_quit: Optional[Boolean]
+        # Use IPv4 connection
+        ipv4: Optional[Boolean]
+        # Use IPv6 connection
+        ipv6: Optional[Boolean]
+        # FROM-address to include in MAIL command, required by Exchange 2000
+        mail_from: Optional[String]
+        # Port number (default: 25)
+        port: Optional[Stdlib::Port]
+        # Expected response to command (may be used repeatedly)
+        response: Optional[String]
+        # Use STARTTLS for the connection.
+        starttls: Optional[Boolean]
+        # Seconds before connection times out (default: 10)
+        timeout: Optional[Integer]
+        # Response time to result in warning status (seconds)
+        warning: Optional[Integer]
