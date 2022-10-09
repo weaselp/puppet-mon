@@ -213,9 +213,17 @@ define mon::service (
         worker       => $worker,
         command_name => $check_command,
       }
-    } elsif $_on_target {
+    } elsif $_on_target or $mon::icinga2_is_master {
       mon::install_command { "mon::service[${title}]" :
         command_name => $check_command,
+      }
+    } else {
+      # install check command on master nodes
+      $mon::icinga2_masters.each |$master| {
+        mon::install_command_request { "mon::service[${title}]/${master}" :
+          worker       => $master,
+          command_name => $check_command,
+        }
       }
     }
   }
