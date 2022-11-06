@@ -1,0 +1,23 @@
+mon::icinga2_checkcommands:
+  soas:
+    command: ['/usr/lib/nagios/plugins/check_soas']
+    arguments:
+      'domainname':
+        value: '$soas_zone$'
+        description: 'zone name to check'
+        skip_key: true
+        required: true
+      '--no-soa-ns':
+        set_if: '$soas_no_soa_ns$'
+        description: 'Do npt query SOA record for list of nameservers'
+        order: -1
+      '--add':
+        value: '$soas_no_soa_add$'
+        description: 'Also check SOA on this host'
+        order: -1
+    mon_meta:
+      on_target: false
+      types:
+        zone: Variant[String,Array[Stdlib::Fqdn]]
+        no_soa_ns: Optional[Boolean]
+        add: Variant[String,Array[Stdlib::Host]]

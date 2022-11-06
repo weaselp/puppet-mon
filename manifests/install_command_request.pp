@@ -13,8 +13,7 @@ define mon::install_command_request (
   }
 
   @@mon::install_command { "${trusted['certname']}--${title}":
-    tag                 => "worker--${worker}",
-    command_name        => $command_name,
-    include_check_class => false,
+    tag          => "worker--${worker}",
+    command_name => $command_name,
   }
 }
