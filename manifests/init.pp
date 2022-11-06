@@ -98,7 +98,7 @@ class mon (
   }
 
   $name_munged = $name.regsubst('::', '/', 'G')
-  $all_checkcommand_classname_prefixes = [ $name ] + $checkcommand_classname_prefixes
+  $all_checkcommand_classname_prefixes = [ "${name}::check_commands" ] + $checkcommand_classname_prefixes
   $all_checkcommand_sources            = [ "puppet:///modules/${name_munged}/commands" ] + $checkcommand_sources
 
   class{ 'mon::icinga2':
