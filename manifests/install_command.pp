@@ -12,9 +12,14 @@
 # @param include_check_class
 #   Attempt to include the check class first, if it exists.
 #   If set to false, will only install the check file, even if a class exists.
+#   True by default unless source is provided.
+# @param source
+#   Optional puppet source for creating the check command.
+#   By default, we search mon::all_checkcommand_sources for the appropriate script.
 define mon::install_command (
   Pattern[/\A[a-zA-Z0-9_]+\z/] $command_name = $title,
-  Boolean $include_check_class = true,
+  Optional[String] $source = undef,
+  Boolean $include_check_class = ($source =~ Undef),
 ) {
   if ! defined(Class['mon']) {
     fail('You must include the mon base class first.')
@@ -37,7 +42,7 @@ define mon::install_command (
       mode   => '0555',
       owner  => 'root',
       group  => 'root',
-      source => $potential_source_names,
+      source => pick($source, $potential_source_names),
     })
   }
 }
