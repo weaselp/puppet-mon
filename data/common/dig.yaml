@@ -4,24 +4,24 @@ mon::icinga2_checkcommands:
       on_target: false
       types:
         # Pass STRING as argument(s) to dig
-        arguments: String
+        arguments: Optional[String]
         # Response time to result in critical status (seconds)
-        critical: Float
+        critical: Optional[Float]
         # An address expected to be in the answer section
-        expected_address: String
+        expected_address: Optional[String]
         # Force dig to only use IPv4 query transport
         ipv4: Optional[Boolean]
         # Force dig to only use IPv6 query transport
         ipv6: Optional[Boolean]
         # Machine name to lookup
-        lookup: String
+        lookup: Optional[String]
         # Port number (default: 53)
-        port: Stdlib::Port
+        port: Optional[Stdlib::Port]
         # Record type to lookup (default: A)
-        record_type: String
+        record_type: Optional[String]
         # Host name, IP Address, or unix socket (must be an absolute path)
-        server: Stdlib::Host
+        server: Optional[Stdlib::Host]
         # Seconds before connection times out (default: 10)
-        timeout: Integer
+        timeout: Optional[Integer]
         # Response time to result in warning status (seconds)
-        warning: Float
+        warning: Optional[Float]
