@@ -1,6 +1,7 @@
 mon::icinga2_checkcommands:
   dig:
     mon_meta:
+      on_target: false
       types:
         # Pass STRING as argument(s) to dig
         arguments: String
