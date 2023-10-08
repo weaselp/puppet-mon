@@ -16,6 +16,7 @@
 # @param check_interval      cf. icinga2::object::service
 # @param retry_interval      cf. icinga2::object::service
 # @param max_check_attempts  cf. icinga2::object::service
+# @param vars_raw            cf. mon::service
 define mon::service::shell_wrapped (
   String $command,
   String $service_name = $title,
@@ -29,6 +30,7 @@ define mon::service::shell_wrapped (
   Optional[Icinga2::Interval] $check_interval     = undef,
   Optional[Icinga2::Interval] $retry_interval     = undef,
   Optional[Integer[1]]        $max_check_attempts = undef,
+  Optional[Icinga2::CustomAttributes] $vars_raw   = undef,
 ) {
   include mon
 
@@ -72,6 +74,7 @@ define mon::service::shell_wrapped (
       command   => $script_name,
       sudo_user => $sudo_user,
     },
+    vars_raw           => $vars_raw,
     host_name          => $host_name,
     check_interval     => $check_interval,
     retry_interval     => $retry_interval,

@@ -61,6 +61,12 @@
 #   and mon::service-defaults::<check_command>::<service_name>::vars.
 # @param vars_default
 #   Variables values set via puppet that can still be overridden by hiera values.
+# @param vars_raw
+#   Additional variables (and their values) to set for this object directly.
+#   Variables here bypass the validation this module usually does and are taken
+#   as is, without renaming based on vars_key_prefix.
+#   This can be used to pass extra data to consumers other then the service check itself,
+#   such as notification apply rules.
 #
 # @param validate_vars
 #   Validate the keys of vars against mon::icinga2_checkcommands.
@@ -95,6 +101,7 @@ define mon::service (
   Optional[Stdlib::Host]        $worker        = undef,
   Optional[Stdlib::Host]        $host_name     = undef,
   Icinga2::CustomAttributes     $vars          = {},
+  Icinga2::CustomAttributes     $vars_raw      = {},
   Icinga2::CustomAttributes     $vars_default  = {},
   Optional[String]              $vars_key_prefix = undef,
 
@@ -192,7 +199,7 @@ define mon::service (
     on_target          => $_on_target,
     worker             => $worker,
     host_name          => $host_name,
-    vars               => $_vars_renamed,
+    vars               => $_vars_renamed + pick($vars_raw, {}),
 
     check_interval     => $check_interval,
     retry_interval     => $retry_interval,
