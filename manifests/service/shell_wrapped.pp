@@ -11,6 +11,7 @@
 #   Run shell command as root or as the given user
 # @param script_name
 #   Name of the wrapper script we produce (defaults to service name)
+# @param install_commands    Optional hash of check scripts to install (instances of mon::install_command)
 #
 # @param host_name           cf. icinga2::object::service
 # @param check_interval      cf. icinga2::object::service
@@ -25,6 +26,7 @@ define mon::service::shell_wrapped (
 
   Optional[String] $display_name = undef,
   Variant[Boolean,Pattern[/\A[a-z0-9_][a-z0-9_-]*\z/]] $sudo = false,
+  Optional[Hash[String,Hash]] $install_commands   = undef,
 
   Optional[Stdlib::Host]      $host_name          = undef,
   Optional[Icinga2::Interval] $check_interval     = undef,
@@ -85,5 +87,11 @@ define mon::service::shell_wrapped (
   mon::install_command { "mon::service::shell_wrapped[${title}]" :
     command_name        => 'shell_wrapped',
     include_check_class => false,
+  }
+  if $install_commands {
+    ensure_resources( 'mon::install_command',
+      $install_commands,
+      { include_check_class => false, }
+    )
   }
 }
