@@ -85,6 +85,12 @@ else
 				ntpenabled=yes
 			fi
 		fi
+		ntp_status=$(systemctl is-enabled 'ntpsec.service' 2>/dev/null) && rc=$? || rc=$?
+		if [ "$rc" = 0 ] && [ "$ntp_status" = "enabled" ] ; then
+			if systemctl --quiet is-active ntpsec.service; then
+				ntpenabled=yes
+			fi
+		fi
 	fi
 fi
 
