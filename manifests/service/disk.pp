@@ -154,7 +154,7 @@ define mon::service::disk (
     []
 
     $command_str = $command.map |$x| { String($x) }
-    if $command_str.any |$x| { $x =~ /['\\]/ } {
+    if $command_str.any |$x| { $x =~ /[']/ } {
       fail('Invalid characters in disk_free check argument.')
     }
 
