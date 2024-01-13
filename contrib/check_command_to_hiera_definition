@@ -68,7 +68,7 @@ class CheckCommand:
     self.check_args = {}
     for argname, argopts in arguments.items():
       for key in ('value', 'set_if'):
-        if key in argopts:
+        if key in argopts and isinstance(argopts[key], str):
           var_names = re.findall(r'\$([a-z\d_]+)\$', argopts[key])
           for var_name in var_names:
             self.check_args[var_name] = {'var': True}
