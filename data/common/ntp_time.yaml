@@ -1,0 +1,23 @@
+mon::icinga2_checkcommands:
+  ntp_time:
+    mon_meta:
+      vars_key_prefix: ntp_
+      types:
+        # Host name, IP Address, or unix socket (must be an absolute path)
+        address: Optional[Variant[Stdlib::Host,Stdlib::Absolutepath]]
+        # Offset to result in critical status (seconds)
+        critical: Optional[Integer]
+        # Use IPv4 connection
+        ipv4: Optional[Boolean]
+        # Use IPv6 connection
+        ipv6: Optional[Boolean]
+        # Port number (default: 123)
+        port: Optional[Stdlib::Port]
+        # Returns UNKNOWN instead of CRITICAL if offset cannot be found
+        quiet: Optional[Boolean]
+        # Expected offset of the ntp server relative to local server (seconds)
+        timeoffset: Optional[Integer]
+        # Seconds before connection times out (default: 10)
+        timeout: Optional[Integer]
+        # Offset to result in warning status (seconds)
+        warning: Optional[Integer]
