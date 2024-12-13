@@ -26,8 +26,8 @@
 # @param sudo
 #   Run check as root or as the given user.
 class mon::service::disk_all (
-  Variant[Integer,Pattern[/\A[0-9]+%\z/]] $wfree          = '10%',
-  Variant[Integer,Pattern[/\A[0-9]+%\z/]] $cfree          = '20%',
+  Variant[Integer,Pattern[/\A[0-9]+%\z/]] $wfree          = '20%',
+  Variant[Integer,Pattern[/\A[0-9]+%\z/]] $cfree          = '10%',
 
   Optional[Enum['bytes', 'kB', 'MB', 'GB', 'TB']] $units  = undef,
   Integer[0,100] $inode_wfree                             = if $wfree =~ Pattern[/\A[0-9]+%\z/] { Integer($wfree.regsubst('%','')) } else { 20 },
