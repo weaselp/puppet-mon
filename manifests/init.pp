@@ -17,6 +17,11 @@
 # @param icinga2_icingaweb_api_password
 #   Password for icingaweb's API access.
 #   Only needed on the master
+# @param icinga2_icingadb_db_password
+#   DB Password for the icingadb database user
+# @param icinga2_icingadb_web_api_password
+#   Password for icingadbweb's API access.
+#   Only needed on the master if using icingadb.
 # @param icinga2_icingaweb_roles
 #   Dictionary of icingaweb roles with their privileges.
 #   Cf. icingaweb2::config::role
@@ -68,6 +73,8 @@ class mon (
   Optional[String] $icinga2_ssl_ticket_salt = undef,
   Optional[String] $icinga2_ido_db_password = undef,
   Optional[String] $icinga2_icingaweb_api_password = undef,
+  Optional[String] $icinga2_icingadb_db_password = undef,
+  Optional[String] $icinga2_icingadb_web_api_password = undef,
   Hash[String, Hash[String,String]] $icinga2_icingaweb_roles = {},
 
   Optional[Enum['ferm', 'nft']] $firewall = undef,

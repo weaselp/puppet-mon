@@ -11,6 +11,12 @@ class mon::icinga2::master (
     ido_db_password        => $mon::icinga2_ido_db_password,
     icingaweb_api_password => $mon::icinga2_icingaweb_api_password,
   }
+  if $mon::icinga2_icingadb_db_password {
+    class { 'mon::icinga2::master::icingadb':
+      icinga2_icingadb_db_password      => $mon::icinga2_icingadb_db_password,
+      icinga2_icingadb_web_api_password => $mon::icinga2_icingadb_web_api_password,
+    }
+  }
 
   $config_objects = puppetdb_query(
     [ 'from',
