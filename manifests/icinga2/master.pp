@@ -10,6 +10,7 @@ class mon::icinga2::master (
   class{'mon::icinga2::master::icingaweb2':
     ido_db_password        => $mon::icinga2_ido_db_password,
     icingaweb_api_password => $mon::icinga2_icingaweb_api_password,
+    monitoring_module      => $mon::icinga2_icingadb_db_password =~ Undef,
   }
   if $mon::icinga2_icingadb_db_password {
     class { 'mon::icinga2::master::icingadb':
