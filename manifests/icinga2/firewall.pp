@@ -10,17 +10,17 @@ class mon::icinga2::firewall (
   # Set up firewalling
   case $mon::firewall {
     'nft': {
-      nft::chain{ 'icinga2api': }
-      nft::simple{ 'allow-icinga2api': dport => 5665, action => 'jump icinga2api' }
+      nft::chain { 'icinga2api': }
+      nft::simple { 'allow-icinga2api': dport => 5665, action => 'jump icinga2api' }
 
       unless ($mon::icinga2_is_primary) {
         if $mon::icinga2_parent_zone == 'master' {
           $nft_export_tags = $mon::icinga2_masters.map |$h| { "to-${h}" }
         } else {
-          $nft_export_tags = [ "to-${mon::icinga2_parent_zone}" ]
+          $nft_export_tags = ["to-${mon::icinga2_parent_zone}"]
         }
         if $my_addresses {
-          @@nft::simple{ "icinga2-access-${trusted['certname']}":
+          @@nft::simple { "icinga2-access-${trusted['certname']}":
             tag   => $nft_export_tags,
             saddr => $my_addresses,
             chain => 'icinga2api',
@@ -38,15 +38,14 @@ class mon::icinga2::firewall (
       }
       Ferm::Rule::Simple <<| tag == "mon::icinga2::hierarchy::icinga2api-firewall::to-${trusted['certname']}" |>>
 
-
       unless ($mon::icinga2_is_primary) {
         if $mon::icinga2_parent_zone == 'master' {
           $nft_export_tags = $mon::icinga2_masters.map |$h| { "mon::icinga2::hierarchy::icinga2api-firewall::to-${h}" }
         } else {
-          $nft_export_tags = [ "mon::icinga2::hierarchy::icinga2api-firewall::to-${mon::icinga2_parent_zone}" ]
+          $nft_export_tags = ["mon::icinga2::hierarchy::icinga2api-firewall::to-${mon::icinga2_parent_zone}"]
         }
         if $my_addresses {
-          @@ferm::rule::simple{ "icinga2-access-${trusted['certname']}":
+          @@ferm::rule::simple { "icinga2-access-${trusted['certname']}":
             tag   => $nft_export_tags,
             saddr => $my_addresses,
             chain => 'icinga2api',

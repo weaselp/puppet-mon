@@ -8,13 +8,13 @@ define mon::misc::add_info_fact (
 ) {
   ['/etc/facter', '/etc/facter/facts.d'].each |$dir| {
     ensure_resource('file', $dir, {
-      ensure => directory,
+        ensure => directory,
     })
   }
 
   ensure_resource('concat', 'mon::misc::info_facts', {
-    path   => '/etc/facter/facts.d/mon-misc-info-facts.json',
-    format => 'json-pretty',
+      path   => '/etc/facter/facts.d/mon-misc-info-facts.json',
+      format => 'json-pretty',
   })
 
   $facts_hash = {
@@ -24,8 +24,6 @@ define mon::misc::add_info_fact (
   }
   concat::fragment { "mon::misc::add_info_fact/${title}":
     target  => 'mon::misc::info_facts',
-    content => inline_template( @(EOF) ),
-        <%= require 'json'; @facts_hash.to_json %>
-        | EOF
+    content => stdlib::to_json($facts_hash),
   }
 }

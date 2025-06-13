@@ -15,7 +15,7 @@
 # @param arguments                cf. icinga2::object::checkcommand
 define mon::icinga2::ensure::checkcommand (
   String                              $checkcommand_name = if ('/' in $title) { $title.split('/')[0] } else { $title },
-  Optional[Variant[Array, String]]    $command           = ["${mon::monitoring_home}/bin/${checkcommand_name}"],
+  Variant[Array, String]              $command           = ["${mon::monitoring_home}/bin/${checkcommand_name}"],
   Optional[Hash]                      $env               = undef,
   Optional[Icinga2::CustomAttributes] $vars              = undef,
   Optional[Icinga2::Interval]         $timeout           = undef,
@@ -27,13 +27,13 @@ define mon::icinga2::ensure::checkcommand (
   assert_private()
 
   ensure_resource( 'icinga2::object::checkcommand', $checkcommand_name, {
-    target            => '/etc/icinga2/zones.d/global-templates/checkcommands.conf',
+      target            => '/etc/icinga2/zones.d/global-templates/checkcommands.conf',
 
-    checkcommand_name => $checkcommand_name,
-    command           => $command,
-    env               => $env,
-    vars              => $vars,
-    timeout           => $timeout,
-    arguments         => $arguments,
+      checkcommand_name => $checkcommand_name,
+      command           => $command,
+      env               => $env,
+      vars              => $vars,
+      timeout           => $timeout,
+      arguments         => $arguments,
   })
 }

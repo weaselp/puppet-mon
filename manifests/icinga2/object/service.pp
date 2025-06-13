@@ -14,7 +14,9 @@ define mon::icinga2::object::service (
   String                              $service_name  = $title,
   Optional[String]                    $display_name  = undef,
   Boolean                             $on_target     = true,
-  Optional[Stdlib::Host]              $worker        = if $on_target { $trusted['certname'] } else { undef },
+  # lint:ignore:optional_default
+  Optional[Stdlib::Host]              $worker        = if $on_target { $trusted['certname'] },
+  # lint:endignore
   Stdlib::Host                        $host_name     = $trusted['certname'],
   Optional[Icinga2::CustomAttributes] $vars          = undef,
 
@@ -47,19 +49,19 @@ define mon::icinga2::object::service (
     order   => 75,
 
     content => inline_epp($icinga_conf, {
-      title        => $title,
-      service_name => $service_name,
-      parameters   => {
-        display_name       => $display_name,
-        check_command      => $check_command,
-        host_name          => $host_name,
-        command_endpoint   => $worker,
-        vars               => $vars,
+        title        => $title,
+        service_name => $service_name,
+        parameters   => {
+          display_name       => $display_name,
+          check_command      => $check_command,
+          host_name          => $host_name,
+          command_endpoint   => $worker,
+          vars               => $vars,
 
-        check_interval     => [$check_interval    , $mon::default_check_interval     ].reduce |$memo, $value| { [$memo, $value][Integer($memo =~ Undef)] },
-        retry_interval     => [$retry_interval    , $mon::default_retry_interval     ].reduce |$memo, $value| { [$memo, $value][Integer($memo =~ Undef)] },
-        max_check_attempts => [$max_check_attempts, $mon::default_max_check_attempts ].reduce |$memo, $value| { [$memo, $value][Integer($memo =~ Undef)] },
-      }.delete_undef_values(),
+          check_interval     => [$check_interval    , $mon::default_check_interval].reduce |$memo, $value| { [$memo, $value][Integer($memo =~ Undef)] },
+          retry_interval     => [$retry_interval    , $mon::default_retry_interval].reduce |$memo, $value| { [$memo, $value][Integer($memo =~ Undef)] },
+          max_check_attempts => [$max_check_attempts, $mon::default_max_check_attempts].reduce |$memo, $value| { [$memo, $value][Integer($memo =~ Undef)] },
+        }.delete_undef_values(),
     }),
   }
 }

@@ -6,8 +6,8 @@ class mon::icinga2::master (
     fail('You must include the mon base class first.')
   }
 
-  class{'mon::icinga2::master::icinga2': }
-  class{'mon::icinga2::master::icingaweb2':
+  class { 'mon::icinga2::master::icinga2': }
+  class { 'mon::icinga2::master::icingaweb2':
     ido_db_password        => $mon::icinga2_ido_db_password,
     icingaweb_api_password => $mon::icinga2_icingaweb_api_password,
     monitoring_module      => $mon::icinga2_icingadb_db_password =~ Undef,
@@ -20,15 +20,15 @@ class mon::icinga2::master (
   }
 
   $config_objects = puppetdb_query(
-    [ 'from',
+    ['from',
       'resources',
-      [ 'and',
+      ['and',
         ['=', 'type', 'Concat::Fragment'],
         ['=', 'tag', 'mon::icinga2::object'],
         ['=', 'exported', true],
       ],
       ['order_by', ['certname', 'title']],
-    ])
+  ])
   $icinga_conf = @(EOF)
     <%- |
       Array[Hash] $config_objects,
@@ -46,23 +46,23 @@ class mon::icinga2::master (
       group   => $icinga2::globals::group,
       mode    => '0440',
       content => inline_epp($icinga_conf, {
-        config_objects  => $objects,
+          config_objects  => $objects,
       }),
     }
   }
-  #Icinga2::Object::Host    <<| tag == 'mon::icinga2::object::host'    |>>
-  #Icinga2::Object::Service <<| tag == 'mon::icinga2::object::service' |>>
+  # Icinga2::Object::Host    <<| tag == 'mon::icinga2::object::host'    |>>
+  # Icinga2::Object::Service <<| tag == 'mon::icinga2::object::service' |>>
 
   file { [
-    '/etc/icinga2/zones.d/master',
-    '/etc/icinga2/zones.d/global-templates',
+      '/etc/icinga2/zones.d/master',
+      '/etc/icinga2/zones.d/global-templates',
     ]:
-    ensure  => directory,
-    owner   => 'root',
-    group   => 'root',
-    mode    => '0755',
-    force   => true,
-    recurse => true,
-    purge   => true,
+      ensure  => directory,
+      owner   => 'root',
+      group   => 'root',
+      mode    => '0755',
+      force   => true,
+      recurse => true,
+      purge   => true,
   }
 }

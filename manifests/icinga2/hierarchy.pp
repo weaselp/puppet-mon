@@ -33,7 +33,7 @@ class mon::icinga2::hierarchy (
   }
   $this_zone_data = {
     zone_name => $this_zone_name,
-    endpoints => [ $this_endpoint_name ],
+    endpoints => [$this_endpoint_name],
     parent    => $this_parent_zone,
   }
 

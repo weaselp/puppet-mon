@@ -28,7 +28,7 @@ class mon::icinga2::master::icingaweb2 (
   } else {
     $pg_pass = postgresql_password($ido_db_user, $ido_db_password)
   }
-  class{ 'postgresql::server':
+  class { 'postgresql::server':
   }
   -> postgresql::server::db { $ido_db_name:
     user     => $ido_db_user,
@@ -45,7 +45,7 @@ class mon::icinga2::master::icingaweb2 (
 
   icinga2::object::apiuser { $icingaweb_api_user:
     password    => $icingaweb_api_password,
-    permissions => [ 'status/query', 'actions/*', 'objects/modify/*', 'objects/query/*' ],
+    permissions => ['status/query', 'actions/*', 'objects/modify/*', 'objects/query/*'],
     target      => '/etc/icinga2/conf.d/api-users.conf',
   }
 
@@ -55,11 +55,11 @@ class mon::icinga2::master::icingaweb2 (
   class { 'icingaweb2':
   }
   icingaweb2::config::authmethod { 'external':
-    backend =>  'external',
+    backend => 'external',
   }
   ensure_resources( 'icingaweb2::config::role', $mon::icinga2_icingaweb_roles)
   if $monitoring_module {
-    class {'icingaweb2::module::monitoring':
+    class { 'icingaweb2::module::monitoring':
       ido_host          => 'localhost',
       ido_type          => 'pgsql',
       ido_port          => 5432,
@@ -71,8 +71,8 @@ class mon::icinga2::master::icingaweb2 (
           transport => 'api',
           username  => $icingaweb_api_user,
           password  => $icingaweb_api_password,
-        }
-      }
+        },
+      },
     }
   } else {
     file { '/etc/icingaweb2/enabledModules/monitoring':
@@ -80,10 +80,10 @@ class mon::icinga2::master::icingaweb2 (
     }
   }
   ensure_packages([
-  'php-curl',
-  'php-pgsql',
-  ],
-  {
-    notify => Service['apache2'],
+      'php-curl',
+      'php-pgsql',
+    ],
+    {
+      notify => Service['apache2'],
   })
 }

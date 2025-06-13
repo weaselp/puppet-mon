@@ -26,19 +26,19 @@
 # @param sudo
 #   Run check as root or as the given user.
 class mon::service::disk_all (
-  Variant[Integer,Pattern[/\A[0-9]+%\z/]] $wfree          = '20%',
-  Variant[Integer,Pattern[/\A[0-9]+%\z/]] $cfree          = '10%',
+  Variant[Integer, Pattern[/\A[0-9]+%\z/]] $wfree          = '20%',
+  Variant[Integer, Pattern[/\A[0-9]+%\z/]] $cfree          = '10%',
 
   Optional[Enum['bytes', 'kB', 'MB', 'GB', 'TB']] $units  = undef,
-  Integer[0,100] $inode_wfree                             = if $wfree =~ Pattern[/\A[0-9]+%\z/] { Integer($wfree.regsubst('%','')) } else { 20 },
-  Integer[0,100] $inode_cfree                             = if $cfree =~ Pattern[/\A[0-9]+%\z/] { Integer($cfree.regsubst('%','')) } else { 10 },
+  Integer[0,100] $inode_wfree = if $wfree =~ Pattern[/\A[0-9]+%\z/] { Integer($wfree.regsubst('%','')) } else { 20 },
+  Integer[0,100] $inode_cfree = if $cfree =~ Pattern[/\A[0-9]+%\z/] { Integer($cfree.regsubst('%','')) } else { 10 },
 
   Array[String] $exclude_type = [],
   Array[String] $ignore_ereg_path = [],
   Array[String] $ignore_eregi_path = [],
   Array[Stdlib::AbsolutePath] $partitions_excluded = [],
 
-  Variant[Boolean,Pattern[/\A[a-z0-9_][a-z0-9_-]*\z/]] $sudo = false,
+  Variant[Boolean, Pattern[/\A[a-z0-9_][a-z0-9_-]*\z/]] $sudo = false,
 ) {
   $exclude_types_base = [
     'cgroup',

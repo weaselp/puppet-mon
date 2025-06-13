@@ -186,7 +186,7 @@ class mon::icinga2::master::icingadb (
       user     => 'icingadb',
       warning  => '1:1',
       critical => '1:',
-    }
+    },
   } # }}}
   mon::service { 'procs/redis-server': # {{{
     vars => {
@@ -194,6 +194,6 @@ class mon::icinga2::master::icingadb (
       user     => 'redis',
       warning  => '1:1',
       critical => '1:',
-    }
+    },
   } # }}}
 }

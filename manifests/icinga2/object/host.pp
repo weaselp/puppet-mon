@@ -12,7 +12,7 @@
 # @param max_check_attempts  cf. icinga2::object::host
 define mon::icinga2::object::host (
   Stdlib::Host $host_name = $title,
-  Array[Stdlib::IP::Address::Nosubnet] $addresses = pick($facts['mon_icinga2_source_addresses'], [ $facts['ipaddress'], $facts['ipaddress6'] ].delete_undef_values() ),
+  Array[Stdlib::IP::Address::Nosubnet] $addresses = pick($facts['mon_icinga2_source_addresses'], [$facts['networking']['ip'], $facts['networking']['ip6']].delete_undef_values() ),
   Optional[Stdlib::IP::Address::V4::Nosubnet] $address  = ($addresses.filter |$a| { $a !~ Stdlib::IP::Address::V6 })[0],
   Optional[Stdlib::IP::Address::V6::Nosubnet] $address6 = ($addresses.filter |$a| { $a =~ Stdlib::IP::Address::V6 })[0],
   Optional[Icinga2::CustomAttributes] $vars = undef,
@@ -46,18 +46,18 @@ define mon::icinga2::object::host (
     order   => 40,
 
     content => inline_epp($icinga_conf, {
-      title      => $title,
-      parameters => {
-        address            => $address,
-        address6           => $address6,
-        check_command      => 'hostalive',
-        vars               => $vars,
-        command_endpoint   => $command_endpoint,
+        title      => $title,
+        parameters => {
+          address            => $address,
+          address6           => $address6,
+          check_command      => 'hostalive',
+          vars               => $vars,
+          command_endpoint   => $command_endpoint,
 
-        check_interval     => [$check_interval    , $mon::default_host_check_interval     ].reduce |$memo, $value| { [$memo, $value][Integer($memo =~ Undef)] },
-        retry_interval     => [$retry_interval    , $mon::default_host_retry_interval     ].reduce |$memo, $value| { [$memo, $value][Integer($memo =~ Undef)] },
-        max_check_attempts => [$max_check_attempts, $mon::default_host_max_check_attempts ].reduce |$memo, $value| { [$memo, $value][Integer($memo =~ Undef)] },
-      }.delete_undef_values(),
+          check_interval     => [$check_interval    , $mon::default_host_check_interval].reduce |$memo, $value| { [$memo, $value][Integer($memo =~ Undef)] },
+          retry_interval     => [$retry_interval    , $mon::default_host_retry_interval].reduce |$memo, $value| { [$memo, $value][Integer($memo =~ Undef)] },
+          max_check_attempts => [$max_check_attempts, $mon::default_host_max_check_attempts].reduce |$memo, $value| { [$memo, $value][Integer($memo =~ Undef)] },
+        }.delete_undef_values(),
     }),
   }
 }

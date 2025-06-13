@@ -105,26 +105,26 @@ class mon (
   }
 
   $name_munged = $name.regsubst('::', '/', 'G')
-  $all_checkcommand_classname_prefixes = [ "${name}::check_commands" ] + $checkcommand_classname_prefixes
-  $all_checkcommand_sources            = [ "puppet:///modules/${name_munged}/commands" ] + $checkcommand_sources
+  $all_checkcommand_classname_prefixes = ["${name}::check_commands"] + $checkcommand_classname_prefixes
+  $all_checkcommand_sources            = ["puppet:///modules/${name_munged}/commands"] + $checkcommand_sources
 
-  class{ 'mon::icinga2':
+  class { 'mon::icinga2':
   }
 
   ensure_packages(['monitoring-plugins', 'monitoring-plugins-contrib'])
 
   file { [
-    $mon::monitoring_home,
-    "${mon::monitoring_home}/bin",
-    "${mon::monitoring_home}/etc",
+      $mon::monitoring_home,
+      "${mon::monitoring_home}/bin",
+      "${mon::monitoring_home}/etc",
     ]:
-    ensure  => directory,
-    force   => true,
-    recurse => true,
-    purge   => true,
-    owner   => 'root',
-    group   => 'root',
-    mode    => '0755'
+      ensure  => directory,
+      force   => true,
+      recurse => true,
+      purge   => true,
+      owner   => 'root',
+      group   => 'root',
+      mode    => '0755',
   }
 
   if $icinga2_is_primary {

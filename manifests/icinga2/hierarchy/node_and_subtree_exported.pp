@@ -14,7 +14,7 @@
 #   Whether this node connects to its parent (or its parent to the node).
 #   Set from node's $mon::icinga2_agent_connects_to_parent.
 # @param node_parent_zone     The name of the parent zone for the exporting node.  We collect on this.
-define mon::icinga2::hierarchy::node_and_subtree_exported(
+define mon::icinga2::hierarchy::node_and_subtree_exported (
   Hash $node_endpoint_data,
   Hash $node_zone_data,
 
@@ -59,10 +59,10 @@ define mon::icinga2::hierarchy::node_and_subtree_exported(
   }
 
   # Create this endpoint and zone
-  icinga2::object::endpoint{ $node_endpoint_name:
+  icinga2::object::endpoint { $node_endpoint_name:
     * => $_node_endpoint_data_filtered,
   }
-  icinga2::object::zone{ $node_zone_name:
+  icinga2::object::zone { $node_zone_name:
     * => $node_zone_data,
   }
 
@@ -74,14 +74,14 @@ define mon::icinga2::hierarchy::node_and_subtree_exported(
 
   # export this puppet node's data to the host that exported this resource
   if $node_endpoint_name != $this_endpoint_name { # not to self
-    @@icinga2::object::endpoint{ "${this_endpoint_name}-to-${node_endpoint_name}":
+    @@icinga2::object::endpoint { "${this_endpoint_name}-to-${node_endpoint_name}":
       tag => "mon::icinga2::hierarchy::to-${node_endpoint_name}",
       *   => merge(
         $_this_endpoint_data_filtered,
         pick($mon::icinga2::hierarchy::exported_my_endpoint_overrides_for_peer[$node_endpoint_name], {}),
       ),
     }
-    @@icinga2::object::zone{ "${this_zone_name}-to-${node_endpoint_name}":
+    @@icinga2::object::zone { "${this_zone_name}-to-${node_endpoint_name}":
       tag => "mon::icinga2::hierarchy::to-${node_endpoint_name}",
       *   => $this_zone_data,
     }

@@ -18,24 +18,24 @@
 # @param exclude_addresses
 #   Exclude addresses in these networks from ping checks
 class mon::service::ping (
-  Optional[Integer[0,100]] $cpl = undef,
-  Optional[Integer] $crta       = undef,
-  Optional[Integer] $packets    = undef,
-  Optional[Integer] $timeout    = undef,
-  Optional[Integer[0,100]] $wpl = undef,
-  Optional[Integer] $wrta       = undef,
+  Optional[Integer[0, 100]] $cpl = undef,
+  Optional[Integer] $crta        = undef,
+  Optional[Integer] $packets     = undef,
+  Optional[Integer] $timeout     = undef,
+  Optional[Integer[0, 100]] $wpl = undef,
+  Optional[Integer] $wrta        = undef,
   Boolean $rfc1918_addresses = false,
   Array[Stdlib::IP::Address] $exclude_addresses = [],
 ) {
   $my_addresses = $facts['networking']['interfaces'].map |$if, $data| {
-    pick($data['bindings'],[]).map |$binding| {
+    pick($data['bindings'], []).map |$binding| {
       $binding['address']
     } +
-    pick($data['bindings6'],[]).map |$binding| {
+    pick($data['bindings6'], []).map |$binding| {
       # old debian.org puppet does not have that
-      #if $binding['scope6'] == 'global' {
-        $binding['address']
-      #}
+      # if $binding['scope6'] == 'global' {
+      $binding['address']
+      # }
     }
   }.flatten().delete_undef_values().unique().filter |$addr| {
     true
@@ -59,7 +59,7 @@ class mon::service::ping (
         timeout => $timeout,
         wpl     => $wpl,
         wrta    => $wrta,
-      }
+      },
     }
   }
 }

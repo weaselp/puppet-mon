@@ -23,10 +23,9 @@ define mon::service::shell_wrapped (
   String $service_name = $title,
   Pattern[/\A[a-zA-Z0-9_][a-zA-Z0-9 _.-]*\z/] $script_name = $title.regsubst('[^a-zA-Z0-9_-]', '_', 'G'),
 
-
   Optional[String] $display_name = undef,
-  Variant[Boolean,Pattern[/\A[a-z0-9_][a-z0-9_-]*\z/]] $sudo = false,
-  Optional[Hash[String,Hash]] $install_commands   = undef,
+  Variant[Boolean, Pattern[/\A[a-z0-9_][a-z0-9_-]*\z/]] $sudo = false,
+  Optional[Hash[String, Hash]] $install_commands   = undef,
 
   Optional[Stdlib::Host]      $host_name          = undef,
   Optional[Icinga2::Interval] $check_interval     = undef,
@@ -37,13 +36,13 @@ define mon::service::shell_wrapped (
   include mon
 
   ensure_resource( 'file', "${mon::monitoring_home}/etc/shell_wrapped", {
-    ensure  => directory,
-    force   => true,
-    recurse => true,
-    purge   => true,
-    owner   => 'root',
-    group   => 'root',
-    mode    => '0711',
+      ensure  => directory,
+      force   => true,
+      recurse => true,
+      purge   => true,
+      owner   => 'root',
+      group   => 'root',
+      mode    => '0711',
   })
 
   $full_check_command = "${mon::monitoring_home}/etc/shell_wrapped/${script_name}"

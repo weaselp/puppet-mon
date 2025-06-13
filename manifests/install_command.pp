@@ -39,10 +39,10 @@ define mon::install_command (
       "${prefix}/${command_name}"
     }
     ensure_resource( 'file', "${mon::monitoring_home}/bin/${command_name}", {
-      mode   => '0555',
-      owner  => 'root',
-      group  => 'root',
-      source => pick($source, $potential_source_names),
+        mode   => '0555',
+        owner  => 'root',
+        group  => 'root',
+        source => pick($source, $potential_source_names),
     })
   }
 }

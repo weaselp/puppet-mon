@@ -13,29 +13,29 @@ class mon::icinga2 (
     },
   }
 
-  class{ 'mon::icinga2::firewall':
+  class { 'mon::icinga2::firewall':
   }
 
   file { [
-    '/etc/icinga2/conf.d',
-    '/etc/icinga2/zones.d',
+      '/etc/icinga2/conf.d',
+      '/etc/icinga2/zones.d',
     ]:
-    ensure  => directory,
-    force   => true,
-    recurse => true,
-    purge   => true,
-    owner   => 'root',
-    group   => 'root',
-    mode    => '0755'
+      ensure  => directory,
+      force   => true,
+      recurse => true,
+      purge   => true,
+      owner   => 'root',
+      group   => 'root',
+      mode    => '0755',
   }
 
   if $mon::icinga2_is_master {
-    class{ 'mon::icinga2::master':
+    class { 'mon::icinga2::master':
     }
   } else {
-    class{ 'mon::icinga2::agent':
+    class { 'mon::icinga2::agent':
     }
   }
-  class{ 'mon::icinga2::hierarchy':
+  class { 'mon::icinga2::hierarchy':
   }
 }

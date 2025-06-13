@@ -162,7 +162,7 @@ define mon::service (
   } else {
     $force_skip_validation = false
   }
-  if $validate_vars and !$force_skip_validation{
+  if $validate_vars and !$force_skip_validation {
     $check_prototype_types = $mon_meta['types']
     if $check_prototype_types =~ Undef {
       fail("Did not find check_command ${check_command} or types for it in mon::icinga2_checkcommands.")
@@ -189,7 +189,7 @@ define mon::service (
   }
 
   $_vars_renamed = Hash($_vars.delete_undef_values().map |$key, $value| {
-    [ "${_vars_key_prefix}${key}", $value ]
+      ["${_vars_key_prefix}${key}", $value]
   })
 
   mon::icinga2::object::service { "mon::service::${title}" :
@@ -208,12 +208,12 @@ define mon::service (
 
   $_install_command_from_checkcommand = $mon_meta['install_command']
   $_install_command_default = ($check_command in $mon::icinga2_checkcommands) and
-                              ! ($mon::icinga2_checkcommands[$check_command].keys() - ['mon_meta']).empty()
+  ! ($mon::icinga2_checkcommands[$check_command].keys() - ['mon_meta']).empty()
   $_install_command = pick(
     $install_command,
     if $create_check_command { true } else { undef },
     $_install_command_from_checkcommand,
-    $_install_command_default)
+  $_install_command_default)
   if $_install_command {
     if $worker {
       mon::install_command_request { "mon::service[${title}]" :

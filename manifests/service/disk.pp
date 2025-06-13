@@ -56,14 +56,16 @@ define mon::service::disk (
   Optional[Variant[Integer,Pattern[/\A[0-9]+%\z/]]] $wfree                        = undef,
   Optional[Variant[Integer,Pattern[/\A[0-9]+%\z/]]] $cfree                        = undef,
 
-  Optional[Variant[Stdlib::Absolutepath,Array[Stdlib::Absolutepath]]] $partitions = if $title =~ Stdlib::Absolutepath { $title } else { undef },
-  Optional[Variant[String,Array[String]]] $include_type                           = undef,
-  Optional[Variant[String,Array[String]]] $ereg_path                              = undef,
-  Optional[Variant[String,Array[String]]] $eregi_path                             = undef,
+  # lint:ignore:optional_default
+  Optional[Variant[Stdlib::Absolutepath, Array[Stdlib::Absolutepath]]] $partitions = if $title =~ Stdlib::Absolutepath { $title },
+  # lint:endignore
+  Optional[Variant[String,Array[String]]] $include_type                            = undef,
+  Optional[Variant[String,Array[String]]] $ereg_path                               = undef,
+  Optional[Variant[String,Array[String]]] $eregi_path                              = undef,
 
-  Optional[Enum['bytes', 'kB', 'MB', 'GB', 'TB']] $units                          = undef,
-  Optional[Integer[0,100]] $inode_wfree                                           = if $wfree =~ Pattern[/\A[0-9]+%\z/] { Integer($wfree.regsubst('%','')) } else { undef },
-  Optional[Integer[0,100]] $inode_cfree                                           = if $cfree =~ Pattern[/\A[0-9]+%\z/] { Integer($cfree.regsubst('%','')) } else { undef },
+  Optional[Enum['bytes', 'kB', 'MB', 'GB', 'TB']] $units  = undef,
+  Optional[Integer[0,100]] $inode_wfree                   = if $wfree =~ Pattern[/\A[0-9]+%\z/] { Integer($wfree.regsubst('%','')) },
+  Optional[Integer[0,100]] $inode_cfree                   = if $cfree =~ Pattern[/\A[0-9]+%\z/] { Integer($cfree.regsubst('%','')) },
 
   Array[String] $exclude_type                      = [],
   Array[String] $ignore_ereg_path                  = [],
@@ -76,13 +78,12 @@ define mon::service::disk (
 
   Boolean $all = false,
 
-  Variant[Boolean,Pattern[/\A[a-z0-9_][a-z0-9_-]*\z/]] $sudo = false,
+  Variant[Boolean, Pattern[/\A[a-z0-9_][a-z0-9_-]*\z/]] $sudo = false,
 ) {
   $num_defined_filters = [$title, $include_type, $ereg_path, $eregi_path].delete_undef_values().length()
   if $num_defined_filters == 0 {
     fail('Need to specify a partition(mountpoint), a type, or an (i)regex for a path.')
   } elsif $num_defined_filters == 1 and $ignore_in_disk_all {
-
     $_ignore_hash = {
       'partitions' => Array($partitions  , true).delete_undef_values(),
       'type'       => Array($include_type, true).delete_undef_values(),
@@ -124,34 +125,33 @@ define mon::service::disk (
         units               => $units,
         wfree               => $wfree,
       }.filter |$key, $val| {
-        $val !~ Array[Any,0,0]
-      }
+        $val !~ Array[Any, 0, 0]
+      },
     }
   } else {
     $command = [
       '/usr/lib/nagios/plugins/check_disk',
     ] +
-    if $wfree               =~ Undef { [] } else { [ '-w', $wfree ] } +
-    if $cfree               =~ Undef { [] } else { [ '-c', $cfree ] } +
-    if $inode_wfree         =~ Undef { [] } else { [ '-W', $inode_wfree ] } +
-    if $inode_cfree         =~ Undef { [] } else { [ '-K', $inode_cfree ] } +
+    if $wfree               =~ Undef {[] } else {['-w', $wfree] } +
+    if $cfree               =~ Undef {[] } else {['-c', $cfree] } +
+    if $inode_wfree         =~ Undef {[] } else {['-W', $inode_wfree] } +
+    if $inode_cfree         =~ Undef {[] } else {['-K', $inode_cfree] } +
 
-    if $units               =~ Undef { [] } else { [ '-u', $units ] } +
+    if $units               =~ Undef {[] } else {['-u', $units] } +
 
-    if $include_type        =~ Undef { [] } else { Array($include_type       , true).reduce([]) |$memo, $value| { $memo + [ '-N', $value ] } } +
-    if $exclude_type        =~ Undef { [] } else { Array($exclude_type       , true).reduce([]) |$memo, $value| { $memo + [ '-X', $value ] } } +
-    if $partitions_excluded =~ Undef { [] } else { Array($partitions_excluded, true).reduce([]) |$memo, $value| { $memo + [ '-x', $value ] } } +
-    if $ereg_path           =~ Undef { [] } else { Array($ereg_path          , true).reduce([]) |$memo, $value| { $memo + [ '-r', $value ] } } +
-    if $eregi_path          =~ Undef { [] } else { Array($eregi_path         , true).reduce([]) |$memo, $value| { $memo + [ '-R', $value ] } } +
+    # lint:ignore:140chars
+    if $include_type        =~ Undef {[] } else { Array($include_type       , true).reduce([]) |$memo, $value| { $memo + ['-N', $value] } } +
+    if $exclude_type        =~ Undef {[] } else { Array($exclude_type       , true).reduce([]) |$memo, $value| { $memo + ['-X', $value] } } +
+    if $partitions_excluded =~ Undef {[] } else { Array($partitions_excluded, true).reduce([]) |$memo, $value| { $memo + ['-x', $value] } } +
+    if $ereg_path           =~ Undef {[] } else { Array($ereg_path          , true).reduce([]) |$memo, $value| { $memo + ['-r', $value] } } +
+    if $eregi_path          =~ Undef {[] } else { Array($eregi_path         , true).reduce([]) |$memo, $value| { $memo + ['-R', $value] } } + ['-E'] + # exact match
+    if $all                 =~ Undef {[] } else {['-A'] } +
+    if $errors_only         =~ Undef {[] } else {['-e'] } +
+    if $partitions          =~ Undef {[] } else { Array($partitions         , true).reduce([]) |$memo, $value| { $memo + ['-p', $value] } } +
 
-    [ '-E' ] + # exact match
-    if $all                 =~ Undef { [] } else { ['-A'] } +
-    if $errors_only         =~ Undef { [] } else { ['-e'] } +
-    if $partitions          =~ Undef { [] } else { Array($partitions         , true).reduce([]) |$memo, $value| { $memo + [ '-p', $value ] } } +
-
-    if $ignore_ereg_path    =~ Undef { [] } else { Array($ignore_ereg_path   , true).reduce([]) |$memo, $value| { $memo + [ '-i', $value ] } } +
-    if $ignore_eregi_path   =~ Undef { [] } else { Array($ignore_eregi_path  , true).reduce([]) |$memo, $value| { $memo + [ '-I', $value ] } } +
-    []
+    if $ignore_ereg_path    =~ Undef {[] } else { Array($ignore_ereg_path   , true).reduce([]) |$memo, $value| { $memo + ['-i', $value] } } +
+    if $ignore_eregi_path   =~ Undef {[] } else { Array($ignore_eregi_path  , true).reduce([]) |$memo, $value| { $memo + ['-I', $value] } } + []
+    # lint:endignore
 
     $command_str = $command.map |$x| { String($x) }
     if $command_str.any |$x| { $x =~ /[']/ } {

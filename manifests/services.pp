@@ -23,7 +23,7 @@ class mon::services (
       display_name => 'icinga2-cluster-zone-health',
       vars         => {
         cluster_zone => $mon::this_zone_name,
-      }
+      },
     }
   }
 
@@ -36,8 +36,8 @@ class mon::services (
       states              => ['OK'],
       apply               => true,
       apply_target        => 'Service',
-      assign              => ['service.command_endpoint',],
-      ignore              => ['service.name == cluster-zone',] + $mon::icinga2_masters.map |$m| { "service.command_endpoint == ${m}" },
+      assign              => ['service.command_endpoint'],
+      ignore              => ['service.name == cluster-zone'] + $mon::icinga2_masters.map |$m| { "service.command_endpoint == ${m}" },
       target              => '/etc/icinga2/zones.d/global-templates/apply-dependencies.conf',
     }
   }
@@ -53,7 +53,7 @@ class mon::services (
       state    => 'Z',
       warning  => 10,
       critical => 20,
-    }
+    },
   }
   if $ssh_check {
     mon::service { 'ssh': }
