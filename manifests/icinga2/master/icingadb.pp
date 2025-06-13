@@ -33,7 +33,7 @@ class mon::icinga2::master::icingadb (
   postgresql::server::db { $pg_dbname:
     user     => $pg_username,
     owner    => $pg_username,
-    password => postgresql_password($pg_username, $pg_password),
+    password => postgresql::postgresql_password($pg_username, $pg_password),
   }
   -> postgresql::server::extension { 'citext':
     database => $pg_dbname,
