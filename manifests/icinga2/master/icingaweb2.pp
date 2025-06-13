@@ -49,6 +49,7 @@ class mon::icinga2::master::icingaweb2 (
   ## Set up icingaweb
   ######################
   class { 'icingaweb2':
+    db_type => 'pgsql',
   }
   icingaweb2::config::authmethod { 'external':
     backend => 'external',
