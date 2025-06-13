@@ -23,11 +23,7 @@ class mon::icinga2::master::icingaweb2 (
   #######################
   ## Set up ido
   ######################
-  if defined('postgresql::postgresql_password') {
-    $pg_pass = postgresql::postgresql_password($ido_db_user, $ido_db_password)
-  } else {
-    $pg_pass = postgresql_password($ido_db_user, $ido_db_password)
-  }
+  $pg_pass = postgresql::postgresql_password($ido_db_user, $ido_db_password)
   class { 'postgresql::server':
   }
   -> postgresql::server::db { $ido_db_name:
