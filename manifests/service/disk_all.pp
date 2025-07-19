@@ -46,6 +46,7 @@ class mon::service::disk_all (
     'debugfs',
     'devpts',
     'devtmpfs',
+    'efivarfs',
     'hugetlbfs',
     'overlay',
     'proc',
