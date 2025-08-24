@@ -1,7 +1,7 @@
 mon::icinga2_checkcommands:
   ftp:
     mon_meta:
-    vars_key_prefix: ftp_
+      vars_key_prefix: ftp_
       types:
         # The host's address. Defaults to $address$ or $address6$ if the address attribute is not set.
         address: Optional[Stdlib::Host]
