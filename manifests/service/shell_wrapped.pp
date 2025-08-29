@@ -51,7 +51,14 @@ define mon::service::shell_wrapped (
     owner   => 'root',
     group   => 'root',
     mode    => '0755',
-    content => "#!/bin/sh\n\n${command}\n",
+    # lint:ignore:strict_indent
+    content => @("EOF"/$),
+      #!/bin/sh
+
+      PATH=${mon::monitoring_home}/bin:/usr/lib/nagios/plugins:\$PATH
+      ${command}
+      | EOF
+    # lint:endignore
   }
 
   if $sudo =~ String {
